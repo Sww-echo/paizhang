@@ -82,6 +82,61 @@ void main() {
     }
   });
 
+  testWidgets('优先展示活跃房间，搜索本地过滤，空白邀请码不发请求', (tester) async {
+    final repository = _RoomsRepository([
+      _room('room-1', '待开局', RoomStatus.waiting),
+      _room('room-2', '正在记分', RoomStatus.active),
+      for (var i = 3; i <= 5; i++)
+        _room('room-$i', '旧房间 $i', RoomStatus.archived),
+    ]);
+    final services = AppServices(
+      database: AppDatabase(NativeDatabase.memory()),
+      rooms: repository,
+      initialUser: const User(id: ownerId, nickname: '房主'),
+      eventsFactory: FakeRoomEvents.new,
+      connection: FakeConnection(),
+      startSync: false,
+    );
+    try {
+      await tester.pumpWidget(
+        MaterialApp(home: ConnectedHomeShell(services: services)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.text('正在记分')).dy,
+        lessThan(tester.getTopLeft(find.text('待开局')).dy),
+      );
+      await tester.tap(find.text('全部房间'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '旧房间 4');
+      await tester.pumpAndSettle();
+      expect(find.text('旧房间 4'), findsWidgets);
+      expect(find.text('旧房间 3'), findsNothing);
+      expect(find.text('正在记分'), findsNothing);
+      await tester.tap(find.byTooltip('清空搜索'));
+      await tester.pumpAndSettle();
+      expect(find.text('正在记分'), findsOneWidget);
+      expect(repository.listCalls, 1);
+      await tester.tap(find.text('加入房间'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.byType(TextField),
+        ),
+        '   ',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('请输入邀请码或分享链接'), findsOneWidget);
+      expect(repository.joinCount, 0);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(services.dispose);
+    }
+  });
+
   testWidgets('没有进行中房间时展示创建与加入引导', (tester) async {
     final repository = _RoomsRepository([
       _room('room-1', '已归档房', RoomStatus.archived),

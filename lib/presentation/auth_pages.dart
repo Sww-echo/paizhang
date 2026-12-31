@@ -469,15 +469,21 @@ class _SignInPageState extends State<SignInPage> {
               key: const ValueKey('auth-password-submit'),
               onPressed: _busy ? null : _submitPassword,
               style: FilledButton.styleFrom(
-                backgroundColor: PzColors.of(context).brand,
-                foregroundColor: PzColors.of(context).onBrand,
+                backgroundColor: Theme.of(context).brightness == Brightness.dark
+                    ? PzColors.of(context).brand
+                    : PzColors.of(context).hero,
+                foregroundColor: Theme.of(context).brightness == Brightness.dark
+                    ? PzColors.of(context).onBrand
+                    : PzColors.of(context).heroInk,
                 minimumSize: const Size.fromHeight(52),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: PzRadius.controlAll,
                 ),
                 textStyle: const TextStyle(
-                  fontSize: 13.5,
+                  fontFamily: PzTheme.fontFamily,
+                  fontFamilyFallback: PzTheme.fontFallback,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -552,184 +558,195 @@ class _SignInPageState extends State<SignInPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: PzColors.of(context).surface,
-                  borderRadius: BorderRadius.circular(PzRadius.md),
-                  boxShadow: PzShadow.of(
-                    PzDepth.raise2,
-                    Theme.of(context).brightness,
+      body: PzLedgerBackground(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final c = PzColors.of(context);
+              return SingleChildScrollView(
+                controller: _scrollController,
+                padding: const EdgeInsets.all(20),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: (constraints.maxHeight - 40).clamp(
+                      0.0,
+                      double.infinity,
+                    ),
                   ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text(
-                        '牌账',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const PzHint('登录后，房间和牌局会自动同步。'),
-                      const SizedBox(height: 24),
-                      if (_mode != _SignInMode.code) ...[
-                        Text(
-                          _mode == _SignInMode.register ? '邮箱密码注册' : '邮箱密码登录',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 16),
-                        _buildPasswordForm(),
-                        const Divider(height: 28),
-                        const PzHint('其他登录方式'),
-                        const SizedBox(height: 4),
-                        TextButton(
-                          onPressed: _busy
-                              ? null
-                              : () => _changeMode(_SignInMode.code),
-                          child: const Text('使用验证码登录'),
-                        ),
-                      ] else ...[
-                        TextField(
-                          controller: _identifierController,
-                          readOnly: _codeRequested,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(
-                            labelText: '邮箱或手机号',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                        if (_codeRequested) ...[
-                          const SizedBox(height: 12),
-                          TextField(
-                            controller: _codeController,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: '验证码',
-                              border: OutlineInputBorder(),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          PzLedgerCover(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  '牌账',
+                                  style: TextStyle(
+                                    fontSize: 32,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  '和牌友一起记分、核对结算。',
+                                  style: TextStyle(color: c.heroSub),
+                                ),
+                              ],
                             ),
                           ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              TextButton(
-                                onPressed: _busy ? null : _changeIdentifier,
-                                child: const Text('修改账号'),
+                          const SizedBox(height: 24),
+                          Text(
+                            switch (_mode) {
+                              _SignInMode.register => '邮箱密码注册',
+                              _SignInMode.password => '邮箱密码登录',
+                              _SignInMode.code => '验证码登录',
+                            },
+                            style: TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w700,
+                              color: c.fg,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          const PzHint('登录后，房间和牌局会自动同步。'),
+                          const SizedBox(height: 20),
+                          if (_mode != _SignInMode.code) ...[
+                            _buildPasswordForm(),
+                            const Divider(height: 16),
+                            const SizedBox(height: 4),
+                            TextButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _changeMode(_SignInMode.code),
+                              child: const Text('使用验证码登录'),
+                            ),
+                          ] else ...[
+                            TextField(
+                              controller: _identifierController,
+                              readOnly: _codeRequested,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration: const InputDecoration(
+                                labelText: '邮箱或手机号',
+                                border: OutlineInputBorder(),
                               ),
-                              TextButton(
-                                onPressed: _busy || _resendSeconds > 0
-                                    ? null
-                                    : () => _requestCode(resend: true),
-                                child: Text(
-                                  _resendSeconds > 0
-                                      ? '重新发送（$_resendSeconds）'
-                                      : '重新发送',
+                            ),
+                            if (_codeRequested) ...[
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _codeController,
+                                keyboardType: TextInputType.number,
+                                decoration: const InputDecoration(
+                                  labelText: '验证码',
+                                  border: OutlineInputBorder(),
+                                ),
+                              ),
+                              Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                children: [
+                                  TextButton(
+                                    onPressed: _busy ? null : _changeIdentifier,
+                                    child: const Text('修改账号'),
+                                  ),
+                                  TextButton(
+                                    onPressed: _busy || _resendSeconds > 0
+                                        ? null
+                                        : () => _requestCode(resend: true),
+                                    child: Text(
+                                      _resendSeconds > 0
+                                          ? '重新发送（$_resendSeconds）'
+                                          : '重新发送',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _nicknameController,
+                                decoration: const InputDecoration(
+                                  labelText: '昵称',
+                                  border: OutlineInputBorder(),
                                 ),
                               ),
                             ],
-                          ),
-                          const SizedBox(height: 12),
-                          TextField(
-                            controller: _nicknameController,
-                            decoration: const InputDecoration(
-                              labelText: '昵称',
-                              border: OutlineInputBorder(),
+                            const SizedBox(height: 18),
+                            PzButton(
+                              label: _codeRequested ? '登录' : '获取验证码',
+                              busy: _busy,
+                              onPressed: _codeRequested
+                                  ? _verifyCode
+                                  : _requestCode,
                             ),
-                          ),
-                        ],
-                        const SizedBox(height: 18),
-                        FilledButton(
-                          onPressed: _busy
-                              ? null
-                              : (_codeRequested ? _verifyCode : _requestCode),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: PzColors.of(context).brand,
-                            foregroundColor: PzColors.of(context).onBrand,
-                            minimumSize: const Size.fromHeight(52),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: PzRadius.controlAll,
+                            TextButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _changeMode(_SignInMode.password),
+                              child: const Text('返回密码登录'),
                             ),
-                            textStyle: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          child: Text(_codeRequested ? '登录' : '获取验证码'),
-                        ),
-                        TextButton(
-                          onPressed: _busy
-                              ? null
-                              : () => _changeMode(_SignInMode.password),
-                          child: const Text('返回密码登录'),
-                        ),
-                      ],
-                      if (_message != null) ...[
-                        const SizedBox(height: 12),
-                        Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            _message!,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: PzColors.of(context).brandInk,
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (_demoAccountsEnabled) ...[
-                        const SizedBox(height: 20),
-                        const Divider(),
-                        const SizedBox(height: 12),
-                        const Text(
-                          '开发测试账号',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _signInDemo(
-                                        email: _demoAccountOneEmail,
-                                        password: _demoAccountOnePassword,
-                                      ),
-                                child: const Text('演示账号一'),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _signInDemo(
-                                        email: _demoAccountTwoEmail,
-                                        password: _demoAccountTwoPassword,
-                                      ),
-                                child: const Text('演示账号二'),
+                          ],
+                          if (_message != null) ...[
+                            const SizedBox(height: 12),
+                            Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                _message!,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: PzColors.of(context).brandInk,
+                                ),
                               ),
                             ),
                           ],
-                        ),
-                      ],
-                    ],
+                          if (_demoAccountsEnabled) ...[
+                            const SizedBox(height: 20),
+                            const Divider(),
+                            const SizedBox(height: 12),
+                            const Text(
+                              '开发测试账号',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _signInDemo(
+                                            email: _demoAccountOneEmail,
+                                            password: _demoAccountOnePassword,
+                                          ),
+                                    child: const Text('演示账号一'),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _signInDemo(
+                                            email: _demoAccountTwoEmail,
+                                            password: _demoAccountTwoPassword,
+                                          ),
+                                    child: const Text('演示账号二'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),

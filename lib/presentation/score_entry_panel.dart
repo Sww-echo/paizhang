@@ -381,6 +381,7 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
   bool _busy = false;
   String? _submitError;
   String? _splitHint;
+  String? _autoMemberId;
   Map<String, int>? _reviewValues;
   final Map<String, TextEditingController> _controllers = {};
   final Map<String, FocusNode> _focusNodes = {};
@@ -453,9 +454,16 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
     if (session == null) return;
     final computation = _computeFull();
     final autoId = computation.autoId;
+    final previous = _autoMemberId;
+    _autoMemberId = autoId;
+    if (previous != null && previous != autoId) {
+      final controller = _controllers[previous];
+      final raw = _draftRawFor(previous);
+      if (controller != null && controller.text != raw) controller.text = raw;
+    }
     if (autoId == null) return;
-    final controller = _controllers[autoId];
-    if (controller == null || (_focusNodes[autoId]?.hasFocus ?? false)) return;
+    final controller = _controllerFor(autoId);
+    if (_focusNodes[autoId]?.hasFocus ?? false) return;
     final text = '${computation.values[autoId]}';
     if (controller.text != text) controller.text = text;
   }
@@ -520,14 +528,18 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
   void _toggleSign(String memberId) {
     if (!widget.members.any((m) => m.userId == memberId && m.isActive)) return;
     final draft = _fullDraft;
-    final value = pzParseScoreInteger(draft.raw[memberId] ?? '');
-    draft.raw[memberId] = value == null
-        ? '-'
-        : value == 0
-        ? '0'
-        : '${-value}';
+    final controller = _controllerFor(memberId);
+    final raw = controller.text.trim();
+    final next = raw.startsWith('-') || raw.startsWith('−')
+        ? raw.substring(1)
+        : '-${raw.startsWith('+') ? raw.substring(1) : raw}';
+    draft.raw[memberId] = next;
     draft.sources[memberId] = 'manual';
-    _controllerFor(memberId).text = draft.raw[memberId]!;
+    controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    _focusFor(memberId).requestFocus();
     setState(() {
       _splitHint = null;
       _submitError = null;
@@ -583,6 +595,7 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
   ];
 
   void _startReview() {
+    FocusScope.of(context).unfocus();
     final values = widget.mode == ScoreEntryMode.full
         ? _computeFull().values
         : _computeMulti().values;
@@ -649,11 +662,13 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
       : profileName(memberId, widget.profiles);
 
   List<Widget> _contextChildren(ScoreEntrySession session) => [
-    PzContextBox(
-      title: '${widget.roomName} · ${session.name}',
-      subtitle: _reviewing
-          ? '预计第 ${session.nextRoundNumber} 回合 · 核对本回合变化与预计累计'
-          : '预计第 ${session.nextRoundNumber} 回合 · ${pzAmountLabel(widget.scoringMode)}',
+    Text(
+      '${widget.roomName} · ${session.name}',
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+    ),
+    Text(
+      '第 ${session.nextRoundNumber} 回合   ·   ${pzAmountLabel(widget.scoringMode)}',
+      style: TextStyle(fontSize: 14, color: PzColors.of(context).muted),
     ),
     if (!_reviewing && widget.sessions.length > 1) ...[
       Column(
@@ -692,74 +707,114 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
         : raw.isEmpty
         ? '未填写'
         : '手动值，不自动覆盖';
-    return Container(
-      constraints: const BoxConstraints(minHeight: 56),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-      child: Row(
+    final id = member.userId;
+    final name = profileName(id, widget.profiles);
+    final last =
+        widget.members.lastWhere((m) => m.isActive, orElse: () => member) ==
+        member;
+    final input = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          key: ValueKey('sign-$id'),
+          tooltip: '切换$name的正负号',
+          onPressed: _busy || !member.isActive ? null : () => _toggleSign(id),
+          icon: Text(
+            '±',
+            style: TextStyle(
+              fontSize: 24,
+              color: member.isActive ? c.brandInk : c.muted,
+            ),
+          ),
+        ),
+        SizedBox(
+          width: MediaQuery.textScalerOf(context).scale(15) > 19 ? 144 : 104,
+          child: PzTextField(
+            fieldKey: ValueKey('full-$id'),
+            controller: _controllerFor(id),
+            focusNode: _focusFor(id),
+            enabled: !_busy,
+            readOnly: !member.isActive,
+            autoFill: isAuto || isSplit,
+            textAlign: TextAlign.right,
+            hint: isAuto ? pzSigned(value ?? 0) : '净变化',
+            keyboardType: const TextInputType.numberWithOptions(signed: true),
+            textInputAction: last ? TextInputAction.done : TextInputAction.next,
+            onSubmitted: (_) {
+              if (last) return;
+              final next = widget.members
+                  .skipWhile((m) => m.userId != id)
+                  .skip(1)
+                  .firstWhere((m) => m.isActive);
+              _focusFor(next.userId).requestFocus();
+            },
+            semanticsLabel: '$name 净变化',
+            onChanged: (text) => _handleFullChanged(id, text),
+          ),
+        ),
+      ],
+    );
+    final info = Semantics(
+      label: sourceLabel,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          UserAvatar(
-            name: profileName(member.userId, widget.profiles),
-            avatarKey: widget.profiles[member.userId]?.avatarKey,
-            avatarUrl: widget.profiles[member.userId]?.avatarUrl,
-            radius: 15,
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  profileName(member.userId, widget.profiles),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: c.fg,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  sourceLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: c.muted),
-                ),
-              ],
+          Text(
+            _memberName(id),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: c.fg,
             ),
           ),
-          const SizedBox(width: 8),
-          PzChip(
-            key: ValueKey('sign-${member.userId}'),
-            label: '＋ / −',
-            enabled: !_busy && member.isActive,
-            onTap: () => _toggleSign(member.userId),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 104,
-            child: PzTextField(
-              fieldKey: ValueKey('full-${member.userId}'),
-              controller: _controllerFor(member.userId),
-              focusNode: _focusFor(member.userId),
-              enabled: !_busy,
-              readOnly: !member.isActive,
-              autoFill: isAuto || isSplit,
-              textAlign: TextAlign.right,
-              hint: isAuto ? '自动 ${pzSigned(value ?? 0)}' : '净变化',
-              keyboardType: const TextInputType.numberWithOptions(signed: true),
-              semanticsLabel:
-                  '${profileName(member.userId, widget.profiles)} 净变化',
-              onChanged: (text) => _handleFullChanged(member.userId, text),
+          if (isAuto || isSplit || !member.isActive) const SizedBox(height: 3),
+          if (isAuto || isSplit || !member.isActive)
+            Text(
+              sourceLabel,
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.35,
+                color: isAuto || isSplit ? c.brandInk : c.muted,
+              ),
             ),
-          ),
         ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 260 ||
+              MediaQuery.textScalerOf(context).scale(15) > 19) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                info,
+                Align(alignment: Alignment.centerRight, child: input),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              if (constraints.maxWidth >= 350) ...[
+                UserAvatar(
+                  name: name,
+                  avatarKey: widget.profiles[id]?.avatarKey,
+                  avatarUrl: widget.profiles[id]?.avatarUrl,
+                  radius: 16,
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(child: info),
+              input,
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _multiRow(RoomMember member, MultiEntryComputation computation) {
+  Widget _multiRow(RoomMember member) {
     final c = PzColors.of(context);
     final draft = _multiDraft;
     final selected = draft.selected.contains(member.userId);
@@ -796,7 +851,7 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  selected ? '接收金额' : '未选择',
+                  selected ? '接收${scoreUnitLabel(widget.scoringMode)}' : '未选择',
                   style: TextStyle(fontSize: 12, color: c.muted),
                 ),
               ],
@@ -810,10 +865,10 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
               controller: _controllerFor(member.userId),
               enabled: !_busy && selected,
               textAlign: TextAlign.right,
-              hint: '金额',
+              hint: scoreUnitLabel(widget.scoringMode),
               keyboardType: TextInputType.number,
               semanticsLabel:
-                  '${profileName(member.userId, widget.profiles)} 接收金额',
+                  '${profileName(member.userId, widget.profiles)} 接收${scoreUnitLabel(widget.scoringMode)}',
               onChanged: (text) => _handleMultiChanged(member.userId, text),
             ),
           ),
@@ -822,44 +877,49 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
     );
   }
 
+  Widget _meter() {
+    if (widget.mode == ScoreEntryMode.multi) {
+      final computation = _computeMulti();
+      return PzMeter(
+        label: '合计转出',
+        value: computation.valid
+            ? '${computation.total} $_unit'
+            : computation.message,
+        tone: computation.valid ? PzMeterTone.balanced : PzMeterTone.neutral,
+      );
+    }
+    final computation = _computeFull();
+    final money = widget.scoringMode == ScoringMode.money;
+    final hasInput = _fullDraft.raw.values.any(
+      (value) => value.trim().isNotEmpty,
+    );
+    final value = computation.valid
+        ? money
+              ? '0 · 已平账'
+              : '${pzSigned(computation.sum)} · 允许不平账'
+        : !hasInput
+        ? '尚未填写'
+        : '${pzSigned(computation.sum)} · ${computation.message}';
+    return PzMeter(
+      label: money ? '本回合差额' : '本回合合计',
+      value: value,
+      tone: computation.valid
+          ? PzMeterTone.balanced
+          : hasInput
+          ? PzMeterTone.unbalanced
+          : PzMeterTone.neutral,
+    );
+  }
+
   List<Widget> _entryChildren(ScoreEntrySession session) {
     if (widget.mode == ScoreEntryMode.full) {
       final computation = _computeFull();
-      final hasInput = _fullDraft.raw.values.any(
-        (value) => value.trim().isNotEmpty,
-      );
-      final meterValue = computation.valid
-          ? widget.scoringMode == ScoringMode.money
-                ? '0 · 已平账'
-                : '${pzSigned(computation.sum)} · 允许不平账'
-          : !hasInput
-          ? '尚未填写'
-          : '${pzSigned(computation.sum)} · ${computation.message}';
       return [
         ..._contextChildren(session),
-        const PzHint('填写每位成员的净变化：正数为赢，负数为输。'),
+        const PzHint('赢填正数，输填负数。点 ± 切换正负号。'),
         PzBoard(
-          title: '本回合净变化',
           children: [
             for (final member in widget.members) _fullRow(member, computation),
-          ],
-        ),
-        PzBoard(
-          title: '备注（可选）',
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(13),
-              child: PzTextField(
-                fieldKey: const ValueKey('round-note'),
-                controller: _noteController,
-                enabled: !_busy,
-                maxLength: 120,
-                hint: '记录本回合的说明',
-                textInputAction: TextInputAction.done,
-                semanticsLabel: '回合备注',
-                onChanged: _handleNoteChanged,
-              ),
-            ),
           ],
         ),
         if (widget.scoringMode == ScoringMode.money)
@@ -868,41 +928,36 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
             value: _fullDraft.auto,
             onChanged: _busy ? null : _toggleAuto,
           ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: PzChip(label: '平摊给未填成员', enabled: !_busy, onTap: _applySplit),
+        TextButton.icon(
+          icon: const Icon(Icons.call_split_rounded, size: 18),
+          label: const Text('平摊给未填成员'),
+          onPressed: _busy ? null : _applySplit,
         ),
         if (_splitHint != null) PzHint(_splitHint!),
-        PzMeter(
-          label: widget.scoringMode == ScoringMode.money ? '本回合差额' : '本回合合计',
-          value: meterValue,
-          tone: computation.valid
-              ? PzMeterTone.balanced
-              : hasInput
-              ? PzMeterTone.unbalanced
-              : PzMeterTone.neutral,
+        PzTextField(
+          fieldKey: const ValueKey('round-note'),
+          controller: _noteController,
+          enabled: !_busy,
+          maxLength: 120,
+          hint: '备注（可选）',
+          textInputAction: TextInputAction.done,
+          semanticsLabel: '回合备注',
+          onChanged: _handleNoteChanged,
         ),
-        PzFormError(_submitError ?? (hasInput ? computation.message : null)),
       ];
     }
     final computation = _computeMulti();
-    final hasInput = _multiDraft.raw.values.any(
-      (value) => value.trim().isNotEmpty,
-    );
     final recipients = widget.members
         .where((member) => member.userId != widget.actorId)
         .toList();
-    final detail = computation.valid
-        ? [
-            for (final member in widget.members)
-              if (computation.values.containsKey(member.userId))
-                '${profileName(member.userId, widget.profiles)} '
-                    '${pzSigned(computation.values[member.userId]!)}',
-          ].join(' · ')
-        : null;
+    final detail = [
+      for (final member in widget.members)
+        if (computation.values.containsKey(member.userId))
+          '${profileName(member.userId, widget.profiles)} ${pzSigned(computation.values[member.userId]!)}',
+    ].join(' · ');
     return [
       ..._contextChildren(session),
-      PzHint('转出方：${_memberName(widget.actorId)} · 勾选接收人并分别填金额'),
+      PzHint('转出方：${_memberName(widget.actorId)} · 勾选接收人并分别填写数值'),
       PzBoard(
         title: '接收人',
         children: [
@@ -911,16 +966,10 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
               padding: EdgeInsets.all(13),
               child: PzHint('没有其他可接收分数的成员'),
             ),
-          for (final member in recipients) _multiRow(member, computation),
+          for (final member in recipients) _multiRow(member),
         ],
       ),
-      PzMeter(
-        label: '合计转出',
-        value: computation.valid ? '${computation.total} $_unit' : '待填写完整金额',
-        tone: computation.valid ? PzMeterTone.balanced : PzMeterTone.neutral,
-      ),
-      if (detail != null) PzHint('本回合：$detail'),
-      PzFormError(_submitError ?? (hasInput ? computation.message : null)),
+      if (computation.valid) PzHint('本回合：$detail'),
     ];
   }
 
@@ -949,7 +998,7 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
                 trailing: PzScoreText(
                   values[member.userId]!,
                   unit: _unit,
-                  size: 17,
+                  size: 24,
                 ),
               ),
         ],
@@ -957,7 +1006,7 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
       if (widget.mode == ScoreEntryMode.full &&
           _fullDraft.note.trim().isNotEmpty)
         PzHint('备注：${_fullDraft.note.trim()}'),
-      const PzHint('确认摘要只读。需要改动时返回输入态，重新校验后再核对。'),
+      const PzHint('请核对本回合变化和预计累计。'),
       PzFormError(_submitError),
     ];
   }
@@ -991,6 +1040,10 @@ class _ScoreEntryPanelState extends State<ScoreEntryPanel> {
             : widget.title ??
                   (widget.mode == ScoreEntryMode.full ? '整局录入' : '多人转分'),
         maxWidth: 560,
+        fullScreenOnPhone: true,
+        footer: _reviewing
+            ? null
+            : Semantics(liveRegion: true, child: _meter()),
         actions: _reviewing
             ? [
                 PzButton(

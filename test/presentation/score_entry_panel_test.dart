@@ -180,8 +180,41 @@ void main() {
 
     await tester.enterText(find.byKey(ValueKey('full-$thirdId')), '-30');
     await tester.pumpAndSettle();
-    expect(find.textContaining('手动值，不自动覆盖'), findsNWidgets(3));
+    expect(find.textContaining('手动值，不自动覆盖'), findsNothing);
+    expect(find.textContaining('自动补齐 −50'), findsNothing);
     expect(find.text('+20 · 金额模式还需分配 −20'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('full-$ownerId')), '20');
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('full-$thirdId')))
+          .controller!
+          .text,
+      '-30',
+    );
+    expect(find.text('0 · 已平账'), findsOneWidget);
+  });
+
+  testWidgets('清空已填成员不残留自动金额，切换正负号保留数字', (tester) async {
+    await _open(tester, mode: ScoreEntryMode.full, scoring: ScoringMode.money);
+    final first = find.byKey(const ValueKey('full-$ownerId'));
+    final second = find.byKey(const ValueKey('full-$memberId'));
+    final third = find.byKey(const ValueKey('full-$thirdId'));
+    await tester.enterText(first, '30');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(second).focusNode!.hasFocus, isTrue);
+    await tester.enterText(second, '-10');
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(third).controller!.text, '-20');
+    await tester.enterText(second, '');
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(third).controller!.text, isEmpty);
+    final sign = find.byKey(const ValueKey('sign-$ownerId'));
+    await _tapVisible(tester, sign);
+    expect(tester.widget<TextField>(first).controller!.text, '-30');
+    await _tapVisible(tester, sign);
+    expect(tester.widget<TextField>(first).controller!.text, '30');
   });
 
   testWidgets('整局录入保存备注', (tester) async {

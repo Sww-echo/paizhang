@@ -152,47 +152,74 @@ class _RoundHistoryPageState extends State<RoundHistoryPage> {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        children: [
-          if (_rounds.isEmpty)
-            const PzBoard(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(16),
-                  child: PzHint('还没有回合记录。记一局后，这里会按时间倒序展示。'),
-                ),
-              ],
+      body: PzLedgerBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          children: [
+            PzPageHeader(
+              title: widget.roomName,
+              subtitle:
+                  '${_rounds.where((round) => !round.isDeleted).length} 个有效回合 · 最近的在前',
+              compact: true,
             ),
-          for (final round in _rounds) ...[
-            PzBoard(
-              title: '第 ${round.number} 回合',
-              children: [
-                PzBoardRow(
-                  title: round.isDeleted ? '已撤销' : _changesLabel(round),
-                  detail: round.isDeleted
-                      ? '原变化保留 · 不计入总分'
-                      : '记录者：${profileName(round.createdBy, widget.profiles)} · '
-                            '${_timeLabel(round)} · ${_statusLabel(round)}',
-                  titleColor: round.isDeleted ? c.muted : null,
-                  trailing: _actions(context, round),
-                ),
-                if (round.note != null && round.note!.isNotEmpty)
+            if (_rounds.isEmpty)
+              const PzBoard(
+                children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(13, 0, 13, 11),
-                    child: PzHint('备注：${round.note!}'),
+                    padding: EdgeInsets.all(16),
+                    child: PzHint('还没有回合记录。记一局后，这里会按时间倒序展示。'),
                   ),
-              ],
-            ),
-            const SizedBox(height: 12),
+                ],
+              ),
+            for (final round in _rounds) ...[
+              PzBoard(
+                title: '第 ${round.number} 回合',
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          round.isDeleted ? '已撤销' : _changesLabel(round),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            height: 1.6,
+                            color: round.isDeleted ? c.muted : c.fg,
+                          ),
+                        ),
+                        if (round.isDeleted) const PzHint('原变化保留 · 不计入总分'),
+                        const SizedBox(height: 4),
+                        PzHint(
+                          '记录者：${profileName(round.createdBy, widget.profiles)} · ${_timeLabel(round)} · ${_statusLabel(round)}',
+                        ),
+                        if (widget.canEdit &&
+                            round.createdBy == widget.currentUserId)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: _actions(context, round),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (round.note != null && round.note!.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(13, 0, 13, 11),
+                      child: PzHint('备注：${round.note!}'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (widget.hasMore && widget.onLoadMore != null)
+              PzButton(
+                label: '查看更多回合',
+                tone: PzButtonTone.ghost,
+                onPressed: widget.onLoadMore,
+              ),
           ],
-          if (widget.hasMore && widget.onLoadMore != null)
-            PzButton(
-              label: '查看更多回合',
-              tone: PzButtonTone.ghost,
-              onPressed: widget.onLoadMore,
-            ),
-        ],
+        ),
       ),
     );
   }

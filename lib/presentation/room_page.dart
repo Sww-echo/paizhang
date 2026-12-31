@@ -13,7 +13,7 @@ import '../domain/repositories.dart';
 import '../domain/room_snapshot.dart';
 import '../infrastructure/backend/app_error_mapper.dart';
 import '../infrastructure/local/app_database.dart';
-import 'avatar_widgets.dart';
+import 'scoreboard.dart';
 import 'common_widgets.dart';
 import 'design.dart';
 import 'presentation_helpers.dart';
@@ -26,7 +26,7 @@ import 'sync_status_panel.dart';
 import 'transfer_dialog.dart';
 
 /// 房间记分台：结果按累计分排序，输入顺序固定。
-/// 主按钮「记一局」，多人转分为次入口，点头像直接进入单人转分。
+/// 主按钮「记一局」，多人转分为次入口，点牌友所在行进入单人转分。
 class ConnectedRoomPage extends StatefulWidget {
   const ConnectedRoomPage({
     required this.services,
@@ -97,23 +97,6 @@ class _ConnectedRoomPageState extends State<ConnectedRoomPage> {
 
   Map<String, int> _totalsFor(String sessionId) =>
       _controller.totalsBySession[sessionId] ?? const <String, int>{};
-
-  String _latestRoundSummary(String sessionId) {
-    final rounds =
-        (_controller.roundsBySession[sessionId] ?? const <Round>[])
-            .where((round) => !round.isDeleted)
-            .toList()
-          ..sort((left, right) => right.number.compareTo(left.number));
-    if (rounds.isEmpty) return '尚无回合记录';
-    final latest = rounds.first;
-    return latest.changes
-        .map(
-          (change) =>
-              '${profileName(change.playerId, _controller.snapshot?.profiles ?? const {})} '
-              '${pzSigned(change.value)}',
-        )
-        .join(' · ');
-  }
 
   List<ScoreEntrySession> _entrySessions(RemoteRoomSnapshot snapshot) => [
     for (final session in _activeSessions(snapshot))
@@ -945,335 +928,177 @@ class _ConnectedRoomPageState extends State<ConnectedRoomPage> {
 
   // ── 界面 ────────────────────────────────────────────────────────────────
 
-  List<_RankedMember> _ranking(
-    List<RoomMember> members,
-    Map<String, int> totals,
-  ) {
-    final entries = [
-      for (var index = 0; index < members.length; index++)
-        _RankedMember(
-          member: members[index],
-          total: totals[members[index].userId] ?? 0,
-          joinIndex: index,
-        ),
-    ];
-    entries.sort((left, right) {
-      final byTotal = right.total.compareTo(left.total);
-      if (byTotal != 0) return byTotal;
-      return left.joinIndex.compareTo(right.joinIndex);
-    });
-    for (var index = 0; index < entries.length; index++) {
-      var rank = index + 1;
-      for (var scan = 0; scan < entries.length; scan++) {
-        if (entries[scan].total == entries[index].total) {
-          rank = scan + 1;
-          break;
-        }
-      }
-      entries[index].rank = rank;
-    }
-    return entries;
-  }
-
-  Widget _rankingBoard(
-    BuildContext context,
-    RemoteRoomSnapshot snapshot,
-    GameSession session,
-    List<RoomMember> members,
-    bool canInput,
-  ) {
-    final totals = _totalsFor(session.id);
-    final ranking = _ranking(members, totals);
-    final actorId = _controller.actorId;
-    return PzBoard(
-      title: session.name,
-      pill: PzPill(pzAmountLabel(snapshot.room.scoringMode)),
-      children: [
-        for (final entry in ranking)
-          PzBoardRow(
-            rank: '${entry.rank}',
-            avatar: UserAvatar(
-              name: profileName(entry.member.userId, snapshot.profiles),
-              avatarKey: snapshot.profiles[entry.member.userId]?.avatarKey,
-              avatarUrl: snapshot.profiles[entry.member.userId]?.avatarUrl,
-              radius: 15,
-            ),
-            title: entry.member.userId == actorId
-                ? '我'
-                : profileName(entry.member.userId, snapshot.profiles),
-            detail: entry.member.userId == actorId
-                ? '${profileName(entry.member.userId, snapshot.profiles)} · 当前账号'
-                : canInput
-                ? '点头像转分'
-                : '仅查看',
-            trailing: PzScoreText(
-              entry.total,
-              unit: pzScoreUnit(snapshot.room.scoringMode),
-            ),
-            highlight: entry.member.userId == actorId,
-            onTap: canInput && entry.member.userId != actorId
-                ? () => _transferScore(
-                    snapshot,
-                    session: session,
-                    toPlayerId: entry.member.userId,
-                  )
-                : null,
-          ),
-      ],
+  Widget _buildRoom(BuildContext context, RoomSnapshot data, AppBar appBar) {
+    final activeSession = _selectedActiveSession(data);
+    final notice = SyncStatusPanel(
+      controller: _controller,
+      onResolve: _resolveOperation,
+      onDiscard: _discardOperation,
+      onRetry: (entry) => _runRoomAction(() => _controller.retry(entry)),
     );
-  }
-
-  Widget _buildFooter(
-    BuildContext context,
-    RoomSnapshot snapshot,
-    GameSession? session,
-  ) {
-    final reason = _actionBusy
-        ? '正在处理，请稍候'
-        : _controller.inputDisabledReason(session?.id);
-    if (session == null) {
-      final owner = _controller.canManage;
-      return SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!owner) ...[
-                const PzHint('等待房主开始牌局'),
-                const SizedBox(height: 8),
-              ],
-              PzButton(
-                label: '创建牌局',
-                icon: Icons.add_rounded,
-                onPressed: owner && !_actionBusy
-                    ? () => _createSession(snapshot)
-                    : null,
-              ),
-            ],
-          ),
-        ),
+    if (activeSession != null && !data.room.isClosed) {
+      return SessionScoreboard(
+        key: ValueKey(activeSession.id),
+        appBar: appBar,
+        data: data,
+        session: activeSession,
+        sessions: _activeSessions(data),
+        rounds: _controller.roundsBySession[activeSession.id] ?? const [],
+        totals: _totalsFor(activeSession.id),
+        actorId: _controller.actorId,
+        synced: _controller.isSynced,
+        notice: notice,
+        disabledReason: _actionBusy
+            ? '正在处理，请稍候'
+            : _controller.inputDisabledReason(activeSession.id),
+        onSwitch: (id) => setState(() => _selectedSessionId = id),
+        onRecord: () => _recordRound(data, activeSession),
+        onTransfer: (id) =>
+            _transferScore(data, session: activeSession, toPlayerId: id),
+        onMultiTransfer: () => _multiTransfer(data, activeSession),
+        onHistory: () => _showRoundHistory(data, activeSession),
+        onSettlement: () => _showSettlement(data, activeSession),
       );
     }
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final members = data.room.members.where((member) => member.isActive);
+    return Scaffold(
+      appBar: appBar,
+      bottomNavigationBar: !_controller.canManage
+          ? null
+          : SafeArea(
+              top: false,
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 800),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: PzButton(
+                        label: '创建牌局',
+                        icon: Icons.add_rounded,
+                        onPressed: _actionBusy || _controller.busy
+                            ? null
+                            : () => _createSession(data),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      body: PzLedgerBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
-            if (reason != null) ...[PzHint(reason), const SizedBox(height: 8)],
-            PzButton(
-              label: '记一局',
-              onPressed: reason == null
-                  ? () => _recordRound(snapshot, session)
-                  : null,
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: PzButton(
-                    label: '多人转分',
-                    tone: PzButtonTone.ghost,
-                    onPressed: reason == null
-                        ? () => _multiTransfer(snapshot, session)
-                        : null,
-                  ),
+            notice,
+            if (data.room.isClosed)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: PzNotice(
+                  title: '房间已关闭',
+                  message: '当前仅支持查看历史和结算，不能继续录入或管理。',
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: PzButton(
-                    label: '看结算',
-                    tone: PzButtonTone.ghost,
-                    onPressed: () => _showSettlement(snapshot, session),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            if (!data.room.isClosed) ...[
+              PzPageHeader(
+                title: '等待开局',
+                subtitle:
+                    '${data.room.gameType}  ·  ${members.length} 人  ·  ${scoreUnitLabel(data.room.scoringMode)}',
+              ),
+              PzHint(
+                _controller.canManage
+                    ? '新建牌局或选择下方未开始的牌局。点右上角邀请牌友。'
+                    : '等待房主开始牌局，开始后这里会显示累计排名。',
+              ),
+            ],
+            if (data.sessions.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              PzBoard(
+                title: '房间牌局',
+                children: [
+                  for (final session in data.sessions)
+                    PzBoardRow(
+                      title: session.name,
+                      detail: sessionStatusLabel(session.status),
+                      trailing: session.status == GameSessionStatus.finished
+                          ? TextButton(
+                              onPressed: () => _showSettlement(data, session),
+                              child: const Text('看结算'),
+                            )
+                          : _controller.canManage
+                          ? TextButton(
+                              onPressed:
+                                  _controller.busy ||
+                                      _controller.refreshing ||
+                                      _actionBusy
+                                  ? null
+                                  : () => _startSession(session),
+                              child: const Text('开始'),
+                            )
+                          : null,
+                      onTap: session.status == GameSessionStatus.finished
+                          ? () => _showRoundHistory(data, session)
+                          : null,
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBody(
-    BuildContext context,
-    RoomSnapshot snapshot,
-    RoomController controller,
-  ) {
-    final data = snapshot;
-    final activeSession = _selectedActiveSession(data);
-    final activeSessions = _activeSessions(data);
-    final members = data.room.members
-        .where((member) => member.isActive)
-        .toList();
-    final canInput = _controller.canInput && !_controller.busy && !_actionBusy;
-    final roundCount = activeSession == null
-        ? 0
-        : (_controller.roundsBySession[activeSession.id] ?? const <Round>[])
-              .where((round) => !round.isDeleted)
-              .length;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-      children: [
-        SyncStatusPanel(
-          controller: _controller,
-          onResolve: _resolveOperation,
-          onDiscard: _discardOperation,
-          onRetry: (entry) => _runRoomAction(() => _controller.retry(entry)),
-        ),
-        if (data.room.isClosed)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: PzNotice(title: '房间已关闭', message: '当前仅支持查看历史和结算，不能继续录入或管理。'),
-          ),
-        PzContextBox(
-          title: '当前牌局',
-          subtitle: activeSession == null
-              ? '暂无进行中的牌局'
-              : '已记 $roundCount 回合 · ${data.room.name}',
-          child: activeSessions.length > 1
-              ? PzDropdown<String>(
-                  value: activeSession?.id,
-                  items: [
-                    for (final session in activeSessions)
-                      DropdownMenuItem(
-                        value: session.id,
-                        child: Text(session.name),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value == null) return;
-                    setState(() => _selectedSessionId = value);
-                  },
-                )
-              : null,
-        ),
-        const SizedBox(height: 12),
-        if (activeSession == null)
-          const PzBoard(
-            children: [
-              Padding(
-                padding: EdgeInsets.all(16),
-                child: PzHint('没有进行中的牌局。房主可在「管理」中创建或开始牌局。'),
-              ),
-            ],
-          )
-        else ...[
-          if (canInput)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: PzHint('点牌友头像或所在行，输入金额转分'),
-            ),
-          _rankingBoard(context, data, activeSession, members, canInput),
-          const SizedBox(height: 12),
-          PzBoard(
-            dividerBetween: false,
-            children: [
-              PzBoardRow(
-                title: '已记 $roundCount 回合',
-                detail: '最近回合：${_latestRoundSummary(activeSession.id)}',
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: AnimatedBuilder(
-          animation: _controller,
-          builder: (_, _) => Text(
-            _controller.snapshot?.room.name ?? widget.room.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+  Widget build(BuildContext context) => RoomSnapshotBuilder(
+    controller: _controller,
+    builder: (context, snapshot) {
+      final appBar = AppBar(
+        toolbarHeight: 62,
+        titleSpacing: 4,
+        title: Text(
+          snapshot.data?.room.name ?? widget.room.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          RoomSnapshotBuilder(
-            controller: _controller,
-            builder: (context, snapshot) {
-              if (!snapshot.hasData || !_controller.canManage) {
-                return const SizedBox.shrink();
-              }
-              return IconButton(
-                onPressed: _createInvite,
-                icon: const Icon(Icons.ios_share_rounded),
-                tooltip: '邀请牌友',
-              );
-            },
-          ),
+          if (_controller.canManage)
+            IconButton(
+              onPressed: _actionBusy ? null : _createInvite,
+              icon: const Icon(Icons.person_add_alt_outlined),
+              tooltip: '邀请牌友',
+            ),
           IconButton(
-            onPressed: () async {
-              try {
-                await _snapshotFuture;
-                if (mounted) await _showRoomManagement();
-              } catch (error) {
-                _showError(error);
-              }
-            },
+            onPressed: snapshot.hasData ? _showRoomManagement : null,
             icon: const Icon(Icons.tune_rounded),
             tooltip: '管理',
           ),
+          const SizedBox(width: 8),
         ],
-      ),
-      bottomNavigationBar: RoomSnapshotBuilder(
-        controller: _controller,
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) return const SizedBox.shrink();
-          return _buildFooter(
-            context,
-            snapshot.data!,
-            _selectedActiveSession(snapshot.data!),
-          );
-        },
-      ),
-      body: RoomSnapshotBuilder(
-        controller: _controller,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            if (mapAppError(snapshot.error!).isAccessError) {
-              return RoomAccessErrorCard(
-                message: mapAppError(snapshot.error!).message,
+      );
+      if (snapshot.hasData) {
+        return _buildRoom(context, snapshot.requireData, appBar);
+      }
+      final error = snapshot.hasError ? mapAppError(snapshot.error!) : null;
+      return Scaffold(
+        appBar: appBar,
+        body: error == null
+            ? const Center(child: CircularProgressIndicator())
+            : error.isAccessError
+            ? RoomAccessErrorCard(
+                message: error.message,
                 onBack: () => Navigator.of(context).pop(),
-              );
-            }
-            return Center(
-              child: ErrorCard(
-                message: mapAppError(snapshot.error!).message,
-                onRetry: _reloadSnapshot,
+              )
+            : Center(
+                child: ErrorCard(
+                  message: error.message,
+                  onRetry: _reloadSnapshot,
+                ),
               ),
-            );
-          }
-          return _buildBody(context, snapshot.data!, _controller);
-        },
-      ),
-    );
-  }
-}
-
-class _RankedMember {
-  _RankedMember({
-    required this.member,
-    required this.total,
-    required this.joinIndex,
-  });
-
-  final RoomMember member;
-  final int total;
-  final int joinIndex;
-  int rank = 1;
+      );
+    },
+  );
 }
 
 /// 单行文本输入对话框（创建／重命名牌局）。

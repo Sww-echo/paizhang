@@ -8,7 +8,6 @@ import 'package:share_plus/share_plus.dart';
 import '../domain/models.dart';
 import '../domain/settlement_calculator.dart';
 import '../infrastructure/backend/app_error_mapper.dart';
-import 'avatar_widgets.dart';
 import 'design.dart';
 import 'presentation_helpers.dart';
 
@@ -49,6 +48,8 @@ class _SettlementPageState extends State<SettlementPage> {
   Map<String, User> get profiles => widget.profiles;
 
   String get _unit => pzScoreUnit(room.scoringMode);
+  String get _noTransfer =>
+      room.scoringMode == ScoringMode.money ? '当前没有需要转账的差额。' : '当前无需转分。';
 
   int get _validRoundCount => rounds.where((round) => !round.isDeleted).length;
 
@@ -70,6 +71,9 @@ class _SettlementPageState extends State<SettlementPage> {
     return '${date.year}-$month-$day';
   }
 
+  int _rank(List<MapEntry<String, int>> ranking, int index) =>
+      ranking.indexWhere((item) => item.value == ranking[index].value) + 1;
+
   String _summaryText(
     SettlementResult result,
     List<MapEntry<String, int>> ranking,
@@ -79,13 +83,13 @@ class _SettlementPageState extends State<SettlementPage> {
       '$_validRoundCount 回合有效 · $_confirmationLabel',
       '累计排名：',
       for (var index = 0; index < ranking.length; index++)
-        '${index + 1}. ${profileName(ranking[index].key, profiles)} '
+        '${_rank(ranking, index)}. ${profileName(ranking[index].key, profiles)} '
             '${pzSigned(ranking[index].value)} $_unit',
     ];
     if (!result.isBalanced) {
       lines.add('金额差额：${result.unbalancedAmount}，请先修正回合记录。');
     } else if (result.transfers.isNotEmpty) {
-      lines.add('建议转账路径：');
+      lines.add(room.scoringMode == ScoringMode.money ? '建议转账路径：' : '建议转分路径：');
       for (final transfer in result.transfers) {
         lines.add(
           '${profileName(transfer.fromPlayerId, profiles)} → '
@@ -94,7 +98,7 @@ class _SettlementPageState extends State<SettlementPage> {
         );
       }
     } else {
-      lines.add('当前没有需要转账的差额。');
+      lines.add(_noTransfer);
     }
     return lines.join('\n');
   }
@@ -134,64 +138,83 @@ class _SettlementPageState extends State<SettlementPage> {
     }
   }
 
-  Widget _heroCard(
+  Widget _summaryHeader(
     BuildContext context,
     List<MapEntry<String, int>> ranking,
     int total,
   ) {
     final c = PzColors.of(context);
-    final currentUserId = widget.currentUserId;
-    final heroEntry =
-        ranking.where((entry) => entry.key == currentUserId).firstOrNull ??
-        (ranking.isEmpty ? null : ranking.first);
-    final others = ranking.where((entry) => entry.key != heroEntry?.key);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: c.hero, borderRadius: PzRadius.cardAll),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${room.name} · ${session.name} · $_dateLabel',
-            style: TextStyle(fontSize: 12, color: c.heroSub),
+    final mine = ranking
+        .where((entry) => entry.key == widget.currentUserId)
+        .firstOrNull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '${room.name} · ${session.name}',
+          style: TextStyle(
+            color: c.fg,
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
           ),
-          const SizedBox(height: 8),
-          if (heroEntry != null)
-            Text(
-              '${profileName(heroEntry.key, profiles)} '
-              '${pzSigned(heroEntry.value)} $_unit',
-              style: pzMonoStyle(size: 26, color: c.heroInk),
-            ),
-          if (others.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              others
-                  .map(
-                    (entry) =>
-                        '${profileName(entry.key, profiles)} '
-                        '${pzSigned(entry.value)}',
-                  )
-                  .join(' · '),
-              style: TextStyle(fontSize: 13, height: 1.5, color: c.heroInk),
-            ),
-          ],
-          const SizedBox(height: 8),
-          Text(
-            '$_validRoundCount 回合有效 · 合计 ${pzSigned(total)}',
-            style: TextStyle(fontSize: 12, color: c.heroSub),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            _confirmationLabel,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: _provisional ? c.warn : c.heroSub,
-            ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '$_dateLabel   ·   $_validRoundCount 回合有效   ·   ${pzAmountLabel(room.scoringMode)}',
+          style: TextStyle(fontSize: 14, color: c.muted),
+        ),
+        if (mine != null) ...[
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${profileName(mine.key, profiles)}（我）',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: PzScoreText(
+                      mine.value,
+                      unit: _unit,
+                      size: PzTheme.totalSize,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
-      ),
+        const SizedBox(height: 12),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
+          runSpacing: 6,
+          children: [
+            Text(
+              _confirmationLabel,
+              style: TextStyle(
+                color: _provisional ? c.warnInk : c.brand,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              '全桌合计 ${pzSigned(total)} $_unit',
+              style: TextStyle(color: c.muted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Divider(color: c.fg),
+      ],
     );
   }
 
@@ -221,108 +244,101 @@ class _SettlementPageState extends State<SettlementPage> {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            RepaintBoundary(
-              key: _shareCardKey,
-              child: Container(
-                color: PzColors.of(context).bg,
-                padding: const EdgeInsets.all(4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _heroCard(context, ranking, total),
-                    const SizedBox(height: 16),
-                    if (!result.isBalanced)
-                      PzNotice(
-                        title: '金额不平账',
-                        message:
-                            '当前差额：${result.unbalancedAmount}，请先修正回合记录；'
-                            '不平账时不生成转账方案。',
-                      )
-                    else if (result.transfers.isNotEmpty) ...[
-                      const PzLabel('建议转账路径'),
+      body: PzLedgerBackground(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              RepaintBoundary(
+                key: _shareCardKey,
+                child: Container(
+                  color: PzColors.of(context).bg,
+                  padding: const EdgeInsets.all(4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _summaryHeader(context, ranking, total),
+                      const SizedBox(height: 16),
+                      if (!result.isBalanced)
+                        PzNotice(
+                          title: '金额不平账',
+                          message:
+                              '当前差额：${result.unbalancedAmount}，请先修正回合记录；'
+                              '不平账时不生成转账方案。',
+                        )
+                      else if (result.transfers.isNotEmpty) ...[
+                        PzLabel(
+                          room.scoringMode == ScoringMode.money
+                              ? '建议转账路径'
+                              : '建议转分路径',
+                        ),
+                        PzBoard(
+                          children: [
+                            for (final transfer in result.transfers)
+                              PzBoardRow(
+                                title:
+                                    '${profileName(transfer.fromPlayerId, profiles)} → '
+                                    '${profileName(transfer.toPlayerId, profiles)}',
+                                trailing: Text(
+                                  '${transfer.amount} $_unit',
+                                  style: pzMonoStyle(
+                                    size: 18,
+                                    color: PzColors.of(context).fg,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ] else
+                        PzHint(_noTransfer),
+                      const SizedBox(height: 16),
+                      const PzLabel('累计排名'),
                       PzBoard(
                         children: [
-                          for (final transfer in result.transfers)
+                          for (var index = 0; index < ranking.length; index++)
                             PzBoardRow(
+                              rank: '${_rank(ranking, index)}',
+                              highlight:
+                                  ranking[index].key == widget.currentUserId,
                               title:
-                                  '${profileName(transfer.fromPlayerId, profiles)} → '
-                                  '${profileName(transfer.toPlayerId, profiles)}',
-                              detail: room.scoringMode == ScoringMode.money
-                                  ? '按当前累计差额匹配'
-                                  : null,
-                              trailing: Text(
-                                '${transfer.amount} $_unit',
-                                style: pzMonoStyle(
-                                  size: 15,
-                                  color: PzColors.of(context).fg,
-                                ),
+                                  '${profileName(ranking[index].key, profiles)}${ranking[index].key == widget.currentUserId ? '（我）' : ''}',
+                              trailing: PzScoreText(
+                                ranking[index].value,
+                                unit: _unit,
+                                size: 24,
                               ),
                             ),
                         ],
                       ),
-                    ] else
-                      const PzHint('当前没有需要转账的差额。'),
-                    const SizedBox(height: 16),
-                    const PzLabel('累计排名'),
-                    PzBoard(
-                      children: [
-                        for (var index = 0; index < ranking.length; index++)
-                          PzBoardRow(
-                            rank: '${index + 1}',
-                            avatar: UserAvatar(
-                              name: profileName(ranking[index].key, profiles),
-                              avatarKey:
-                                  profiles[ranking[index].key]?.avatarKey,
-                              avatarUrl:
-                                  profiles[ranking[index].key]?.avatarUrl,
-                              radius: 15,
-                            ),
-                            title: ranking[index].key == widget.currentUserId
-                                ? '我'
-                                : profileName(ranking[index].key, profiles),
-                            detail: ranking[index].key == widget.currentUserId
-                                ? profileName(ranking[index].key, profiles)
-                                : null,
-                            trailing: PzScoreText(
-                              ranking[index].value,
-                              unit: _unit,
-                              size: 17,
-                            ),
-                          ),
+                      if (_provisional) ...[
+                        const SizedBox(height: 12),
+                        PzHint('有未确认变化，核对后再按结果结算。'),
                       ],
-                    ),
-                    if (_provisional) ...[
-                      const SizedBox(height: 12),
-                      PzHint('有未确认变化，核对后再按结果结算。'),
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            PzButton(
-              label: '分享结算图片',
-              icon: Icons.image_rounded,
-              onPressed: () => _shareImage(summary),
-            ),
-            const SizedBox(height: 8),
-            PzButton(
-              label: '复制摘要',
-              tone: PzButtonTone.ghost,
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: summary));
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(const SnackBar(content: Text('结算摘要已复制')));
-                }
-              },
-            ),
-          ],
+              const SizedBox(height: 16),
+              PzButton(
+                label: '分享结算图片',
+                icon: Icons.image_rounded,
+                onPressed: () => _shareImage(summary),
+              ),
+              const SizedBox(height: 8),
+              PzButton(
+                label: '复制摘要',
+                tone: PzButtonTone.ghost,
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: summary));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(const SnackBar(content: Text('结算摘要已复制')));
+                  }
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

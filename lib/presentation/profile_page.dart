@@ -153,67 +153,78 @@ class _ConnectedProfilePageState extends State<ConnectedProfilePage> {
     final displayName = _nickname.isEmpty
         ? user?.email ?? user?.phone ?? '牌友'
         : _nickname;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
+    return PzLedgerBackground(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 28, 20, 36),
+        children: [
+          const PzPageHeader(title: '我的'),
+          PzBoard(
+            children: [
+              PzBoardRow(
+                avatar: UserAvatar(
+                  name: displayName,
+                  avatarKey: _avatarKey,
+                  avatarUrl: _avatarUrl,
+                  radius: 26,
+                ),
+                title: displayName,
+                detail: user?.email ?? user?.phone,
+                trailing: Text(
+                  '编辑',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: PzColors.of(context).brandInk,
+                  ),
+                ),
+                onTap: _busy ? null : _openEditProfile,
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          const PzSectionTitle('记录与恢复'),
+          const SizedBox(height: 12),
+          RecordLinks(services: widget.services),
+          const SizedBox(height: 24),
+          PzButton(
+            label: '退出登录',
+            tone: PzButtonTone.ghost,
+            icon: Icons.logout_rounded,
+            onPressed: _busy ? null : _signOut,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class RecordLinks extends StatelessWidget {
+  const RecordLinks({required this.services, super.key});
+  final AppServices services;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PzColors.of(context);
+    return PzBoard(
       children: [
-        const Text(
-          '我的',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 20),
-        PzBoard(
-          title: '我的资料',
-          children: [
-            PzBoardRow(
-              avatar: UserAvatar(
-                name: displayName,
-                avatarKey: _avatarKey,
-                avatarUrl: _avatarUrl,
-                radius: 20,
-              ),
-              title: displayName,
-              detail: user?.email ?? user?.phone ?? '',
-              trailing: TextButton(
-                onPressed: _busy ? null : _openEditProfile,
-                child: const Text('编辑'),
-              ),
-              onTap: _busy ? null : _openEditProfile,
+        PzBoardRow(
+          avatar: Icon(Icons.history_rounded, color: c.brandInk),
+          title: '历史记录',
+          detail: '回看牌局与结算',
+          trailing: Icon(Icons.chevron_right_rounded, color: c.muted),
+          onTap: () => Navigator.of(context).push(
+            PzPageRoute(
+              builder: (_) => ConnectedHistoryPage(services: services),
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 12),
-        PzBoard(
-          title: '记录与恢复',
-          children: [
-            PzBoardRow(
-              title: '历史记录',
-              detail: '过往房间、牌局与结算',
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) =>
-                      ConnectedHistoryPage(services: widget.services),
-                ),
-              ),
-            ),
-            PzBoardRow(
-              title: '同步记录',
-              detail: '待同步、冲突与未提交的本地修改',
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => SyncQueuePage(services: widget.services),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        PzButton(
-          label: '退出登录',
-          tone: PzButtonTone.ghost,
-          icon: Icons.logout_rounded,
-          onPressed: _busy ? null : _signOut,
+        PzBoardRow(
+          avatar: Icon(Icons.cloud_sync_outlined, color: c.brandInk),
+          title: '同步记录',
+          detail: '查看待同步的修改，处理冲突',
+          trailing: Icon(Icons.chevron_right_rounded, color: c.muted),
+          onTap: () => Navigator.of(context).push(
+            PzPageRoute(builder: (_) => SyncQueuePage(services: services)),
+          ),
         ),
       ],
     );
@@ -443,92 +454,96 @@ class _EditProfilePageState extends State<EditProfilePage> {
       canPop: !_busy,
       child: Scaffold(
         appBar: AppBar(title: const Text('编辑资料')),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-          children: [
-            PzBoard(
-              title: '头像',
-              children: [
-                PzBoardRow(
-                  avatar: UserAvatar(
-                    name: previewName,
-                    avatarKey: _avatarKey,
-                    avatarUrl: _avatarUrl,
-                    radius: 20,
+        body: PzLedgerBackground(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+            children: [
+              PzBoard(
+                title: '头像',
+                children: [
+                  PzBoardRow(
+                    avatar: UserAvatar(
+                      name: previewName,
+                      avatarKey: _avatarKey,
+                      avatarUrl: _avatarUrl,
+                      radius: 20,
+                    ),
+                    title: _hasAvatar ? '当前头像' : '未设置头像',
+                    detail: '预设头像或选择图片',
+                    trailing: TextButton(
+                      onPressed: _busy ? null : _selectPreset,
+                      child: const Text('选择'),
+                    ),
                   ),
-                  title: _hasAvatar ? '当前头像' : '未设置头像',
-                  detail: '预设头像或选择图片',
-                  trailing: TextButton(
-                    onPressed: _busy ? null : _selectPreset,
-                    child: const Text('选择'),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: PzButton(
+                      label: '选择图片',
+                      tone: PzButtonTone.secondary,
+                      onPressed: _busy ? null : _pickImage,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: PzButton(
-                    label: '选择图片',
-                    tone: PzButtonTone.secondary,
-                    onPressed: _busy ? null : _pickImage,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: PzButton(
+                      label: '选择预设',
+                      tone: PzButtonTone.secondary,
+                      onPressed: _busy ? null : _selectPreset,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: PzButton(
-                    label: '选择预设',
-                    tone: PzButtonTone.secondary,
-                    onPressed: _busy ? null : _selectPreset,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: PzButton(
+                      label: '移除头像',
+                      tone: PzButtonTone.secondary,
+                      onPressed: _busy || !_hasAvatar ? null : _removeAvatar,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: PzButton(
-                    label: '移除头像',
-                    tone: PzButtonTone.secondary,
-                    onPressed: _busy || !_hasAvatar ? null : _removeAvatar,
+                ],
+              ),
+              const SizedBox(height: 16),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const PzLabel('昵称'),
+                  PzTextField(
+                    controller: _nicknameController,
+                    enabled: !_busy,
+                    onChanged: (_) => setState(() {}),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const PzLabel('昵称'),
-                PzTextField(
-                  controller: _nicknameController,
-                  enabled: !_busy,
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 6),
-                const PzHint('最多 40 个字符'),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const PzHint('选择头像、修改昵称先更新本地预览；点保存后才提交。'),
-            const SizedBox(height: 12),
-            PzFormError(_message),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: PzButton(
-                    label: '取消',
-                    tone: PzButtonTone.secondary,
-                    onPressed: _busy ? null : () => Navigator.of(context).pop(),
+                  const SizedBox(height: 6),
+                  const PzHint('最多 40 个字符'),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const PzHint('选择头像、修改昵称先更新本地预览；点保存后才提交。'),
+              const SizedBox(height: 12),
+              PzFormError(_message),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: PzButton(
+                      label: '取消',
+                      tone: PzButtonTone.secondary,
+                      onPressed: _busy
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 2,
-                  child: PzButton(label: '保存', busy: _busy, onPressed: _save),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 2,
+                    child: PzButton(label: '保存', busy: _busy, onPressed: _save),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

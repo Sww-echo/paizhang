@@ -71,11 +71,6 @@ class SyncStatusPanel extends StatelessWidget {
                   PzPill('$conflicts 条冲突', tone: PzPillTone.win),
                 if (retrying.isNotEmpty)
                   PzPill('${retrying.length} 条等待重试', tone: PzPillTone.grey),
-                if (pending == 0 &&
-                    failures.isEmpty &&
-                    retrying.isEmpty &&
-                    !offline)
-                  const PzPill('已同步', tone: PzPillTone.brand),
               ],
             ),
           ),
@@ -103,17 +98,13 @@ class SyncStatusPanel extends StatelessWidget {
               ),
             ),
           ),
-        for (final entry in failures)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: PzNotice(
-              title: entry.status == 'conflict' ? '第 N 回合 · 版本冲突' : '修改未提交',
-              message: entry.lastError ?? '请检查并重新确认',
-            ),
+        for (final entry in failures) ...[
+          PzNotice(
+            title: entry.status == 'conflict' ? '回合版本冲突' : '修改未提交',
+            message: entry.lastError ?? '请检查并重新确认',
           ),
-        for (final entry in failures)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(top: 8, bottom: 16),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -137,6 +128,7 @@ class SyncStatusPanel extends StatelessWidget {
               ],
             ),
           ),
+        ],
       ],
     );
   }

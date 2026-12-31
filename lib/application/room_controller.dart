@@ -48,6 +48,7 @@ class RoomController extends ChangeNotifier {
         if (!isCurrent) return;
         error = null;
         loading = false;
+        _receivedRemote = true;
         await _loadLocal();
       },
       onError: (failure) async {
@@ -82,6 +83,18 @@ class RoomController extends ChangeNotifier {
   bool refreshing = false;
   bool busy = false;
   bool _disposed = false;
+  bool _receivedRemote = false;
+  bool _receivedQueue = false;
+
+  bool get isSynced =>
+      isCurrent &&
+      _receivedRemote &&
+      _receivedQueue &&
+      snapshot != null &&
+      !refreshing &&
+      !busy &&
+      error == null &&
+      operations.isEmpty;
 
   bool get isCurrent =>
       !_disposed && queue.isCurrent(actorId, _sessionGeneration);
@@ -143,6 +156,7 @@ class RoomController extends ChangeNotifier {
         .watchOperations(actorId, roomId: roomId)
         .listen((entries) {
           if (!isCurrent) return;
+          _receivedQueue = true;
           operations = entries;
           notifyListeners();
         });

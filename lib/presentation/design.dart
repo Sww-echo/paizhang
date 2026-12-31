@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
     show HapticFeedback, LogicalKeyboardKey, TextInputFormatter;
 
-/// C-Neumorphic design tokens from `docs/design/tokens.json`.
+/// Scoreboard design tokens from `docs/design/tokens.json`.
 ///
 /// Keep the light and dark values synchronized with that file; it is the
 /// source of truth for the visual system.
@@ -70,65 +70,65 @@ class PzColors {
   final Color scrim;
 
   static const light = PzColors(
-    bg: Color(0xFFE9EEEC),
-    surface: Color(0xFFEDF2F0),
-    sunken: Color(0xFFE2E8E5),
-    hair: Color(0xFFDCE3E0),
-    border: Color(0xFFD5DEDA),
-    fg: Color(0xFF1E2A26),
-    muted: Color(0xFF4E5C56),
-    subtle: Color(0xFF5D6A65),
-    brand: Color(0xFF387261),
-    brandInk: Color(0xFF26584A),
-    hero: Color(0xFF2A4A41),
-    heroInk: Color(0xFFEAF2EF),
-    heroSub: Color(0xFFA9C1B8),
-    tint: Color(0xFFD6E3DD),
-    tintInk: Color(0xFF1F4438),
+    bg: Color(0xFFFAFAF6),
+    surface: Color(0xFFFFFFFF),
+    sunken: Color(0xFFEFF2EE),
+    hair: Color(0xFFDDE3DD),
+    border: Color(0xFFCBD5CF),
+    fg: Color(0xFF132D28),
+    muted: Color(0xFF586965),
+    subtle: Color(0xFF677671),
+    brand: Color(0xFF09583F),
+    brandInk: Color(0xFF09583F),
+    hero: Color(0xFF09583F),
+    heroInk: Color(0xFFFFFFFF),
+    heroSub: Color(0xFFC6E0D5),
+    tint: Color(0xFFE4F1E9),
+    tintInk: Color(0xFF09583F),
     onBrand: Color(0xFFFFFFFF),
-    win: Color(0xFFA2472F),
-    winTint: Color(0xFFEFDCD6),
-    winInk: Color(0xFF7A2F1E),
-    lose: Color(0xFF3A6890),
-    loseTint: Color(0xFFDCE5EC),
-    loseInk: Color(0xFF223F57),
-    warn: Color(0xFF8A5A16),
-    warnTint: Color(0xFFF3E5CE),
-    warnInk: Color(0xFF6B440F),
-    conflict: Color(0xFF8A5A16),
-    focus: Color(0xFF26584A),
-    scrim: Color(0x521E2A26),
+    win: Color(0xFFB13C27),
+    winTint: Color(0xFFF4DED5),
+    winInk: Color(0xFF7E2D1E),
+    lose: Color(0xFF235D94),
+    loseTint: Color(0xFFDCEAF1),
+    loseInk: Color(0xFF24475F),
+    warn: Color(0xFF9A6817),
+    warnTint: Color(0xFFF5E7C9),
+    warnInk: Color(0xFF6F480D),
+    conflict: Color(0xFF9A6817),
+    focus: Color(0xFF09583F),
+    scrim: Color(0x5217342F),
   );
 
   static const dark = PzColors(
-    bg: Color(0xFF141A18),
-    surface: Color(0xFF19201E),
-    sunken: Color(0xFF0F1413),
-    hair: Color(0xFF242C2A),
-    border: Color(0xFF2C3532),
-    fg: Color(0xFFE8EDEB),
-    muted: Color(0xFF8E9C97),
-    subtle: Color(0xFF85938E),
-    brand: Color(0xFF6FBFA5),
-    brandInk: Color(0xFF8FD8BE),
-    hero: Color(0xFF0F1716),
-    heroInk: Color(0xFFE8EDEB),
-    heroSub: Color(0xFF8E9C97),
-    tint: Color(0xFF1E2F29),
-    tintInk: Color(0xFF8FD8BE),
+    bg: Color(0xFF151A17),
+    surface: Color(0xFF1D2521),
+    sunken: Color(0xFF222C27),
+    hair: Color(0xFF34403A),
+    border: Color(0xFF45534C),
+    fg: Color(0xFFF2F0E9),
+    muted: Color(0xFFB4B8AF),
+    subtle: Color(0xFF919A91),
+    brand: Color(0xFF67C1A0),
+    brandInk: Color(0xFFB6E1CF),
+    hero: Color(0xFF0F241E),
+    heroInk: Color(0xFFF2F0E9),
+    heroSub: Color(0xFF9FBDB1),
+    tint: Color(0xFF233B31),
+    tintInk: Color(0xFFC5E9D8),
     onBrand: Color(0xFF0B100E),
-    win: Color(0xFFE08A72),
-    winTint: Color(0xFF33211C),
-    winInk: Color(0xFFE8A48F),
-    lose: Color(0xFF8AB4DA),
-    loseTint: Color(0xFF1B2733),
-    loseInk: Color(0xFF9CC4E4),
-    warn: Color(0xFFE0B070),
-    warnTint: Color(0xFF33280F),
-    warnInk: Color(0xFFE8C38C),
-    conflict: Color(0xFFE0B070),
-    focus: Color(0xFF9AD9C2),
-    scrim: Color(0x7A000000),
+    win: Color(0xFFE58E72),
+    winTint: Color(0xFF3D241E),
+    winInk: Color(0xFFF1B19A),
+    lose: Color(0xFF8FB8D5),
+    loseTint: Color(0xFF1D2D38),
+    loseInk: Color(0xFFB1D1E7),
+    warn: Color(0xFFE3B66E),
+    warnTint: Color(0xFF3C301A),
+    warnInk: Color(0xFFF1D092),
+    conflict: Color(0xFFE3B66E),
+    focus: Color(0xFFC2A2F1),
+    scrim: Color(0x99000000),
   );
 
   static PzColors of(BuildContext context) =>
@@ -148,14 +148,14 @@ abstract final class PzAvatarColors {
 
 abstract final class PzRadius {
   static const double chip = 999;
-  static const double xs = 12;
-  static const double sm = 16;
-  static const double md = 20;
-  static const double lg = 28;
-  static const double xl = 32;
-  static const double control = sm;
-  static const double card = md;
-  static const double sheet = lg;
+  static const double xs = 10;
+  static const double sm = 14;
+  static const double md = 18;
+  static const double lg = 24;
+  static const double xl = 28;
+  static const double control = xs;
+  static const double card = 12;
+  static const double sheet = 18;
 
   static BorderRadius get controlAll => BorderRadius.circular(control);
   static BorderRadius get cardAll => BorderRadius.circular(card);
@@ -164,120 +164,27 @@ abstract final class PzRadius {
 
 enum PzDepth { flat, raise1, raise2, raise3, sink1, sink2, pressed }
 
-/// Centralized soft-neumorphic shadows. Inner shadows use Flutter's
-/// `BlurStyle.inner`; no component should construct a BoxShadow directly.
+/// Elevation is intentionally quiet in the ledger world. Boundaries and
+/// tonal paper surfaces carry hierarchy; this API stays for source
+/// compatibility with older presentation widgets.
 abstract final class PzShadow {
+  // The redesign uses paper boundaries and tonal surfaces instead of
+  // neumorphic elevation. Keep the depth API for source compatibility while
+  // making every level intentionally flat.
   static const flat = <BoxShadow>[];
   static const darkFlat = <BoxShadow>[];
-  static const raise1 = <BoxShadow>[
-    BoxShadow(offset: Offset(3, 3), blurRadius: 7, color: Color(0xFFCFD8D4)),
-    BoxShadow(offset: Offset(-3, -3), blurRadius: 7, color: Color(0xFFFFFFFF)),
-  ];
-  static const raise2 = <BoxShadow>[
-    BoxShadow(offset: Offset(6, 6), blurRadius: 14, color: Color(0xFFC9D2CD)),
-    BoxShadow(offset: Offset(-6, -6), blurRadius: 14, color: Color(0xFFFFFFFF)),
-  ];
-  static const raise3 = <BoxShadow>[
-    BoxShadow(offset: Offset(10, 10), blurRadius: 26, color: Color(0xFFC2CDC7)),
-    BoxShadow(offset: Offset(-8, -8), blurRadius: 20, color: Color(0xFFFFFFFF)),
-  ];
-  static const sink1 = <BoxShadow>[
-    BoxShadow(
-      offset: Offset(2, 2),
-      blurRadius: 5,
-      color: Color(0xFFC8D1CD),
-      blurStyle: BlurStyle.inner,
-    ),
-    BoxShadow(
-      offset: Offset(-2, -2),
-      blurRadius: 5,
-      color: Color(0xFFFFFFFF),
-      blurStyle: BlurStyle.inner,
-    ),
-  ];
-  static const sink2 = <BoxShadow>[
-    BoxShadow(
-      offset: Offset(4, 4),
-      blurRadius: 9,
-      color: Color(0xFFC6D0CB),
-      blurStyle: BlurStyle.inner,
-    ),
-    BoxShadow(
-      offset: Offset(-4, -4),
-      blurRadius: 9,
-      color: Color(0xFFFFFFFF),
-      blurStyle: BlurStyle.inner,
-    ),
-  ];
-  static const pressed = <BoxShadow>[
-    BoxShadow(
-      offset: Offset(2, 2),
-      blurRadius: 6,
-      color: Color(0xFFC4CEC9),
-      blurStyle: BlurStyle.inner,
-    ),
-    BoxShadow(
-      offset: Offset(-1, -1),
-      blurRadius: 4,
-      color: Color(0xFFFFFFFF),
-      blurStyle: BlurStyle.inner,
-    ),
-  ];
-
-  static const darkRaise1 = <BoxShadow>[
-    BoxShadow(offset: Offset(3, 3), blurRadius: 7, color: Color(0xFF080C0B)),
-    BoxShadow(offset: Offset(-3, -3), blurRadius: 7, color: Color(0x14FFFFFF)),
-  ];
-  static const darkRaise2 = <BoxShadow>[
-    BoxShadow(offset: Offset(6, 6), blurRadius: 14, color: Color(0xFF080C0B)),
-    BoxShadow(offset: Offset(-6, -6), blurRadius: 14, color: Color(0x14FFFFFF)),
-  ];
-  static const darkRaise3 = <BoxShadow>[
-    BoxShadow(offset: Offset(10, 10), blurRadius: 26, color: Color(0xFF070B0A)),
-    BoxShadow(offset: Offset(-8, -8), blurRadius: 20, color: Color(0x17FFFFFF)),
-  ];
-  static const darkSink1 = <BoxShadow>[
-    BoxShadow(
-      offset: Offset(2, 2),
-      blurRadius: 5,
-      color: Color(0xFF070B0A),
-      blurStyle: BlurStyle.inner,
-    ),
-    BoxShadow(
-      offset: Offset(-2, -2),
-      blurRadius: 5,
-      color: Color(0x0AFFFFFF),
-      blurStyle: BlurStyle.inner,
-    ),
-  ];
-  static const darkSink2 = <BoxShadow>[
-    BoxShadow(
-      offset: Offset(4, 4),
-      blurRadius: 9,
-      color: Color(0xFF070B0A),
-      blurStyle: BlurStyle.inner,
-    ),
-    BoxShadow(
-      offset: Offset(-4, -4),
-      blurRadius: 9,
-      color: Color(0x0AFFFFFF),
-      blurStyle: BlurStyle.inner,
-    ),
-  ];
-  static const darkPressed = <BoxShadow>[
-    BoxShadow(
-      offset: Offset(2, 2),
-      blurRadius: 6,
-      color: Color(0xFF070B0A),
-      blurStyle: BlurStyle.inner,
-    ),
-    BoxShadow(
-      offset: Offset(-1, -1),
-      blurRadius: 4,
-      color: Color(0x10FFFFFF),
-      blurStyle: BlurStyle.inner,
-    ),
-  ];
+  static const raise1 = <BoxShadow>[];
+  static const raise2 = <BoxShadow>[];
+  static const raise3 = <BoxShadow>[];
+  static const sink1 = <BoxShadow>[];
+  static const sink2 = <BoxShadow>[];
+  static const pressed = <BoxShadow>[];
+  static const darkRaise1 = <BoxShadow>[];
+  static const darkRaise2 = <BoxShadow>[];
+  static const darkRaise3 = <BoxShadow>[];
+  static const darkSink1 = <BoxShadow>[];
+  static const darkSink2 = <BoxShadow>[];
+  static const darkPressed = <BoxShadow>[];
 
   static List<BoxShadow> of(PzDepth depth, Brightness brightness) {
     if (brightness == Brightness.dark) {
@@ -318,8 +225,8 @@ TextStyle pzMonoStyle({
   Color? color,
 }) {
   return TextStyle(
-    fontFamily: 'monospace',
-    fontFamilyFallback: const ['Menlo', 'Consolas', 'monospace'],
+    fontFamily: PzTheme.fontFamily,
+    fontFamilyFallback: PzTheme.fontFallback,
     fontSize: size,
     fontWeight: weight,
     color: color,
@@ -471,7 +378,7 @@ class PzScoreText extends StatelessWidget {
 enum PzButtonTone { primary, secondary, ghost }
 
 /// 48 px minimum touch target; the primary action is 52 px tall.
-class PzButton extends StatefulWidget {
+class PzButton extends StatelessWidget {
   const PzButton({
     super.key,
     required this.label,
@@ -480,6 +387,7 @@ class PzButton extends StatefulWidget {
     this.tone = PzButtonTone.primary,
     this.busy = false,
     this.busyLabel,
+    this.minHeight = 52,
   });
 
   final String label;
@@ -488,116 +396,67 @@ class PzButton extends StatefulWidget {
   final PzButtonTone tone;
   final bool busy;
   final String? busyLabel;
-
-  @override
-  State<PzButton> createState() => _PzButtonState();
-}
-
-class _PzButtonState extends State<PzButton> {
-  bool _down = false;
-
-  void _releaseAfterPress() {
-    Future<void>.delayed(const Duration(milliseconds: 120), () {
-      if (mounted) setState(() => _down = false);
-    });
-  }
+  final double minHeight;
 
   @override
   Widget build(BuildContext context) {
     final c = PzColors.of(context);
-    final enabled = !widget.busy && widget.onPressed != null;
-    final reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    final text = widget.busy ? (widget.busyLabel ?? '正在提交…') : widget.label;
-    final child = widget.icon == null
-        ? Text(text)
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(widget.icon, size: 18),
-              const SizedBox(width: 8),
-              Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
-            ],
-          );
-    const textStyle = TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700);
-    final isPrimary = widget.tone == PzButtonTone.primary;
-    final isGhost = widget.tone == PzButtonTone.ghost;
-    final background = !enabled
-        ? c.sunken
-        : isPrimary
-        ? c.brand
-        : isGhost
-        ? c.bg
-        : c.surface;
-    final foreground = !enabled
-        ? c.subtle
-        : isPrimary
-        ? c.onBrand
-        : c.brandInk;
-    final depth = !enabled
-        ? PzDepth.flat
-        : _down
-        ? (isGhost ? PzDepth.sink1 : PzDepth.pressed)
-        : (isGhost
-              ? PzDepth.flat
-              : (isPrimary ? PzDepth.raise2 : PzDepth.raise1));
-    return Listener(
-      onPointerDown: enabled ? (_) => setState(() => _down = true) : null,
-      onPointerCancel: enabled ? (_) => setState(() => _down = false) : null,
-      onPointerUp: enabled ? (_) => _releaseAfterPress() : null,
-      child: AnimatedScale(
-        scale: reduceMotion || !_down ? 1 : .98,
-        duration: reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 120),
-        curve: Curves.easeOutQuad,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          curve: Curves.easeOutQuad,
-          constraints: const BoxConstraints(minHeight: 52, minWidth: 48),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(PzRadius.sm),
-            boxShadow: PzShadow.of(depth, Theme.of(context).brightness),
-          ),
-          child: FilledButton(
-            onPressed: enabled
-                ? () {
-                    widget.onPressed?.call();
-                    unawaited(HapticFeedback.lightImpact());
-                    _releaseAfterPress();
-                  }
-                : null,
-            style:
-                FilledButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  foregroundColor: foreground,
-                  disabledBackgroundColor: Colors.transparent,
-                  disabledForegroundColor: foreground,
-                  minimumSize: const Size(48, 52),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  elevation: 0,
-                  shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(PzRadius.sm),
-                  ),
-                  textStyle: textStyle,
-                  overlayColor: Colors.transparent,
-                ).copyWith(
-                  side: WidgetStateProperty.resolveWith<BorderSide?>((states) {
-                    if (states.contains(WidgetState.focused)) {
-                      return BorderSide(color: c.focus, width: 2);
-                    }
-                    return BorderSide.none;
-                  }),
-                ),
-            child: DefaultTextStyle.merge(
-              style: textStyle.copyWith(color: foreground),
-              child: child,
+    final primary = tone == PzButtonTone.primary;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final foreground = primary ? (dark ? c.onBrand : c.heroInk) : c.brandInk;
+    final background = switch (tone) {
+      PzButtonTone.primary => dark ? c.brand : c.hero,
+      PzButtonTone.secondary => c.surface,
+      PzButtonTone.ghost => Colors.transparent,
+    };
+    final text = busy ? (busyLabel ?? '正在提交…') : label;
+    return FilledButton(
+      onPressed: busy || onPressed == null
+          ? null
+          : () {
+              unawaited(HapticFeedback.lightImpact());
+              onPressed!();
+            },
+      style:
+          FilledButton.styleFrom(
+            backgroundColor: background,
+            foregroundColor: foreground,
+            disabledBackgroundColor: c.sunken,
+            disabledForegroundColor: c.muted,
+            minimumSize: Size(48, minHeight),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            elevation: 0,
+            shape: RoundedRectangleBorder(borderRadius: PzRadius.controlAll),
+            textStyle: const TextStyle(
+              fontFamily: PzTheme.fontFamily,
+              fontFamilyFallback: PzTheme.fontFallback,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
             ),
+          ).copyWith(
+            side: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.focused)) {
+                return BorderSide(color: c.focus, width: 2);
+              }
+              if (tone == PzButtonTone.secondary) {
+                return BorderSide(color: c.border);
+              }
+              return BorderSide.none;
+            }),
           ),
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (busy) ...[
+            Icon(Icons.hourglass_top_rounded, size: 18, color: c.muted),
+            const SizedBox(width: 8),
+          ] else if (icon != null) ...[
+            Icon(icon, size: 20),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: Text(text, textAlign: TextAlign.center)),
+        ],
       ),
     );
   }
@@ -629,8 +488,8 @@ class _PzChipState extends State<PzChip> {
   @override
   Widget build(BuildContext context) {
     final c = PzColors.of(context);
-    final background = widget.hot ? c.brand : c.surface;
-    final foreground = widget.hot ? c.onBrand : c.fg;
+    final background = widget.hot || _down ? c.tint : c.surface;
+    final foreground = widget.hot ? c.brandInk : c.fg;
     final enabled = widget.enabled && widget.onTap != null;
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
@@ -672,12 +531,18 @@ class _PzChipState extends State<PzChip> {
                 : const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
             constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: enabled ? background : c.sunken,
               borderRadius: PzRadius.chipAll,
-              border: _focused ? Border.all(color: c.focus, width: 2) : null,
+              border: Border.all(
+                color: _focused
+                    ? c.focus
+                    : enabled && widget.hot
+                    ? c.brand
+                    : c.border,
+                width: _focused ? 2 : 1,
+              ),
               boxShadow: PzShadow.of(
                 enabled && (_down || widget.hot)
                     ? (_down ? PzDepth.pressed : PzDepth.raise1)
@@ -687,6 +552,7 @@ class _PzChipState extends State<PzChip> {
             ),
             child: Text(
               widget.label,
+              textAlign: TextAlign.center,
               style: pzMonoStyle(
                 size: 13,
                 weight: FontWeight.w600,
@@ -715,6 +581,7 @@ class PzPill extends StatelessWidget {
       PzPillTone.accent => (c.warnTint, c.warnInk),
       PzPillTone.grey => (c.sunken, c.muted),
       PzPillTone.win => (c.winTint, c.winInk),
+      PzPillTone.current => (c.tint, c.tintInk),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -734,7 +601,7 @@ class PzPill extends StatelessWidget {
   }
 }
 
-enum PzPillTone { brand, accent, grey, win }
+enum PzPillTone { brand, accent, grey, win, current }
 
 /// Surface board: the single grouping primitive for lists of rows.
 class PzBoard extends StatelessWidget {
@@ -775,7 +642,7 @@ class PzBoard extends StatelessWidget {
       decoration: BoxDecoration(
         color: background ?? c.surface,
         borderRadius: PzRadius.cardAll,
-        boxShadow: PzShadow.of(PzDepth.raise2, Theme.of(context).brightness),
+        border: Border.all(color: c.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -796,7 +663,7 @@ class PzBoard extends StatelessWidget {
   }
 }
 
-class _PzBoardHeader extends StatefulWidget {
+class _PzBoardHeader extends StatelessWidget {
   const _PzBoardHeader({
     required this.title,
     required this.pill,
@@ -810,70 +677,53 @@ class _PzBoardHeader extends StatefulWidget {
   final VoidCallback? onTap;
 
   @override
-  State<_PzBoardHeader> createState() => _PzBoardHeaderState();
-}
-
-class _PzBoardHeaderState extends State<_PzBoardHeader> {
-  bool _focused = false;
-
-  @override
   Widget build(BuildContext context) {
     final c = PzColors.of(context);
-    final enabled = widget.onTap != null;
-    void activate() {
-      if (!enabled) return;
-      widget.onTap?.call();
-    }
-
-    return Semantics(
-      button: enabled,
-      enabled: enabled,
-      label: widget.title,
-      child: FocusableActionDetector(
-        enabled: enabled,
-        onShowFocusHighlight: (focused) {
-          if (mounted) setState(() => _focused = focused);
-        },
-        shortcuts: <ShortcutActivator, Intent>{
-          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
-        },
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              activate();
-              return null;
-            },
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: trailing == null ? 12 : 4,
           ),
-        },
-        child: GestureDetector(
-          onTap: enabled ? activate : null,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            curve: Curves.easeOutQuad,
-            padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
-            decoration: BoxDecoration(
-              border: _focused ? Border.all(color: c.focus, width: 2) : null,
-            ),
-            child: Row(
-              children: [
-                Expanded(
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.hair)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
                   child: Text(
-                    widget.title,
+                    title,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: c.fg,
                     ),
                   ),
                 ),
-                if (widget.trailing != null) ...[
-                  widget.trailing!,
-                  const SizedBox(width: 8),
-                ],
-                ?widget.pill,
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: trailing!,
+                  ),
+                ),
               ],
-            ),
+              if (pill != null) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Align(alignment: Alignment.centerRight, child: pill!),
+                ),
+              ],
+            ],
           ),
         ),
       ),
@@ -882,7 +732,7 @@ class _PzBoardHeaderState extends State<_PzBoardHeader> {
 }
 
 /// Board row: rank / avatar / name / detail / trailing value.
-class PzBoardRow extends StatefulWidget {
+class PzBoardRow extends StatelessWidget {
   const PzBoardRow({
     super.key,
     this.rank,
@@ -905,129 +755,95 @@ class PzBoardRow extends StatefulWidget {
   final Color? titleColor;
 
   @override
-  State<PzBoardRow> createState() => _PzBoardRowState();
-}
-
-class _PzBoardRowState extends State<PzBoardRow> {
-  bool _down = false;
-  bool _focused = false;
-
-  @override
   Widget build(BuildContext context) {
     final c = PzColors.of(context);
-    final enabled = widget.onTap != null;
-    final content = AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
-      curve: Curves.easeOutQuad,
-      constraints: const BoxConstraints(minHeight: 56),
-      decoration: BoxDecoration(
-        color: widget.highlight || _down ? c.sunken : null,
-        border: _focused ? Border.all(color: c.focus, width: 2) : null,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // 尾部（分数/金额）最多占行宽的 45%，剩余留给标题区。
-          // 用 LayoutBuilder 而不是 MediaQuery：真实行宽还要扣掉页面 padding
-          // 与 PzBoard 内边距，MediaQuery 只反映屏幕宽，窄屏 + 大字号时会溢出。
-          final trailingMaxWidth = constraints.maxWidth.isFinite
-              ? constraints.maxWidth * 0.45
-              : double.infinity;
-          return Row(
-            children: [
-              if (widget.rank != null) ...[
-                SizedBox(
-                  width: 22,
-                  child: Text(
-                    widget.rank!,
-                    textAlign: TextAlign.center,
-                    style: pzMonoStyle(size: 11.5, color: c.subtle),
+    return Material(
+      color: highlight ? c.tint : Colors.transparent,
+      child: InkWell(
+        onTap: onTap == null
+            ? null
+            : () {
+                unawaited(HapticFeedback.selectionClick());
+                onTap!();
+              },
+        focusColor: c.focus.withValues(alpha: .14),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final large = MediaQuery.textScalerOf(context).scale(15) > 21;
+              final info = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 1.35,
+                      fontWeight: FontWeight.w700,
+                      color: titleColor ?? c.fg,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 9),
-              ],
-              if (widget.avatar != null) ...[
-                widget.avatar!,
-                const SizedBox(width: 9),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                  if (detail != null && detail!.isNotEmpty) ...[
+                    const SizedBox(height: 4),
                     Text(
-                      widget.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      detail!,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: widget.titleColor ?? c.fg,
+                        height: 1.4,
+                        color: c.muted,
                       ),
                     ),
-                    if (widget.detail != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.detail!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: c.muted),
-                      ),
-                    ],
                   ],
-                ),
-              ),
-              if (widget.trailing != null) ...[
-                const SizedBox(width: 9),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: trailingMaxWidth),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: widget.trailing!,
+                ],
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    children: [
+                      if (rank != null) ...[
+                        SizedBox(
+                          width: 22,
+                          child: Text(
+                            rank!,
+                            textAlign: TextAlign.center,
+                            style: pzMonoStyle(size: 13, color: c.muted),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      if (avatar != null) ...[
+                        avatar!,
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(child: info),
+                      if (trailing != null && !large) ...[
+                        const SizedBox(width: 8),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: constraints.maxWidth * .46,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: trailing!,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                ),
-              ],
-            ],
-          );
-        },
-      ),
-    );
-    if (!enabled) return content;
-
-    void activate() {
-      setState(() => _down = false);
-      unawaited(HapticFeedback.lightImpact());
-      widget.onTap?.call();
-    }
-
-    return Semantics(
-      button: true,
-      enabled: true,
-      label: widget.detail == null
-          ? widget.title
-          : '${widget.title}，${widget.detail}',
-      child: FocusableActionDetector(
-        onShowFocusHighlight: (focused) {
-          if (mounted) setState(() => _focused = focused);
-        },
-        shortcuts: <ShortcutActivator, Intent>{
-          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
-        },
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              activate();
-              return null;
+                  if (trailing != null && large) ...[
+                    const SizedBox(height: 6),
+                    FittedBox(fit: BoxFit.scaleDown, child: trailing!),
+                  ],
+                ],
+              );
             },
           ),
-        },
-        child: GestureDetector(
-          onTapDown: (_) => setState(() => _down = true),
-          onTap: activate,
-          onTapCancel: () => setState(() => _down = false),
-          child: content,
         ),
       ),
     );
@@ -1060,7 +876,7 @@ class PzMeter extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.sunken,
         borderRadius: PzRadius.controlAll,
-        boxShadow: PzShadow.of(PzDepth.sink1, Theme.of(context).brightness),
+        border: Border.all(color: c.border),
       ),
       child: Row(
         children: [
@@ -1070,7 +886,14 @@ class PzMeter extends StatelessWidget {
               style: TextStyle(fontSize: 12.5, color: c.muted),
             ),
           ),
-          Text(value, style: pzMonoStyle(size: 13.5, color: valueColor)),
+          Expanded(
+            flex: 2,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: pzMonoStyle(size: 14, color: valueColor),
+            ),
+          ),
         ],
       ),
     );
@@ -1294,13 +1117,20 @@ class _PzTextFieldState extends State<PzTextField> {
       textInputAction: widget.textInputAction,
       maxLines: widget.maxLines,
       maxLength: widget.maxLength,
-      style: TextStyle(fontSize: 15, color: c.fg),
+      style: TextStyle(
+        fontSize: widget.textAlign == TextAlign.right ? 17 : 15,
+        color: c.fg,
+        fontWeight: widget.textAlign == TextAlign.right
+            ? FontWeight.w600
+            : FontWeight.normal,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
       textAlign: widget.textAlign,
       decoration: InputDecoration(
         isDense: true,
         filled: false,
         hintText: widget.hint,
-        hintStyle: TextStyle(fontSize: 14, color: c.subtle),
+        hintStyle: TextStyle(fontSize: 14, color: c.muted),
         suffixIcon: widget.suffix,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -1308,6 +1138,9 @@ class _PzTextFieldState extends State<PzTextField> {
         ),
         constraints: const BoxConstraints(minHeight: 56),
         border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
       ),
     );
     Widget result(bool focused) => AnimatedContainer(
@@ -1322,10 +1155,9 @@ class _PzTextFieldState extends State<PzTextField> {
             ? c.tint
             : c.sunken,
         borderRadius: BorderRadius.circular(PzRadius.sm),
-        border: focused ? Border.all(color: c.focus, width: 2) : null,
-        boxShadow: PzShadow.of(
-          focused ? PzDepth.sink1 : PzDepth.sink2,
-          Theme.of(context).brightness,
+        border: Border.all(
+          color: focused ? c.focus : c.border,
+          width: focused ? 2 : 1,
         ),
       ),
       child: field,
@@ -1389,7 +1221,15 @@ class PzDropdown<T> extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 56),
         border: OutlineInputBorder(
           borderRadius: PzRadius.controlAll,
-          borderSide: BorderSide.none,
+          borderSide: BorderSide(color: c.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: PzRadius.controlAll,
+          borderSide: BorderSide(color: c.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: PzRadius.controlAll,
+          borderSide: BorderSide(color: c.focus, width: 2),
         ),
       ),
     );
@@ -1501,7 +1341,291 @@ class PzSectionTitle extends StatelessWidget {
   }
 }
 
-/// Dialog shell: surface card, 32 radius, actions row with the primary last.
+/// A restrained page title used across top-level surfaces. The title owns the
+/// hierarchy; supporting copy stays secondary and actions align to the same
+/// baseline instead of becoming another card.
+class PzPageHeader extends StatelessWidget {
+  const PzPageHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.action,
+    this.compact = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? action;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PzColors.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: compact ? 14 : 22),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: compact ? 20 : 28,
+                    height: 1.12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    color: c.fg,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 7),
+                  Text(
+                    subtitle!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.45,
+                      color: c.muted,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (action != null) ...[const SizedBox(width: 12), action!],
+        ],
+      ),
+    );
+  }
+}
+
+/// 牌桌、记分和结算共用的深墨封面。窄屏大字号优先留出文字空间。
+class PzLedgerCover extends StatelessWidget {
+  const PzLedgerCover({required this.child, this.onTap, super.key});
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PzColors.of(context);
+    return Material(
+      color: c.hero,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: PzRadius.cardAll,
+        side: BorderSide(color: c.heroSub.withValues(alpha: .22)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        focusColor: c.heroSub.withValues(alpha: .24),
+        hoverColor: c.heroSub.withValues(alpha: .10),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final showCards =
+                constraints.maxWidth >= 300 &&
+                MediaQuery.textScalerOf(context).scale(16) < 22;
+            final width = constraints.maxWidth >= 450 ? 108.0 : 84.0;
+            return Stack(
+              alignment: Alignment.centerRight,
+              children: [
+                if (showCards)
+                  Positioned(
+                    right: 16,
+                    child: CustomPaint(
+                      size: Size.square(width),
+                      painter: const _PlayingCardsPainter(),
+                    ),
+                  ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    20,
+                    showCards ? width + 24 : 20,
+                    20,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: DefaultTextStyle(
+                      style: TextStyle(
+                        fontFamily: PzTheme.fontFamily,
+                        fontFamilyFallback: PzTheme.fontFallback,
+                        color: c.heroInk,
+                        fontSize: 14,
+                        height: 1.4,
+                      ),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _PlayingCardsPainter extends CustomPainter {
+  const _PlayingCardsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 100);
+    final paper = PzColors.light.surface;
+    final ink = PzColors.light.hero;
+    final paint = Paint()..isAntiAlias = true;
+    final card = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(-24, -35, 48, 70),
+      const Radius.circular(5),
+    );
+    canvas.save();
+    canvas.translate(34, 43);
+    canvas.rotate(-.26);
+    canvas.drawRRect(card, paint..color = PzColors.light.heroSub);
+    canvas.drawRRect(
+      card.deflate(4),
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = ink,
+    );
+    for (final y in [-24.0, 18.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(-15, y)
+          ..lineTo(-12, y + 4)
+          ..lineTo(-15, y + 8)
+          ..lineTo(-18, y + 4)
+          ..close(),
+        paint..style = PaintingStyle.fill,
+      );
+    }
+    canvas.restore();
+    canvas.translate(63, 56);
+    canvas.rotate(.28);
+    canvas.drawRRect(card.inflate(2), paint..color = ink);
+    canvas.drawRRect(card, paint..color = paper);
+    final diamond = Path()
+      ..moveTo(0, -14)
+      ..lineTo(10, 0)
+      ..lineTo(0, 14)
+      ..lineTo(-10, 0)
+      ..close();
+    canvas.drawPath(diamond, paint..color = PzColors.light.win);
+    for (final sign in [-1.0, 1.0]) {
+      canvas.save();
+      canvas.translate(sign * 16, sign * 26);
+      canvas.scale(.32);
+      canvas.drawPath(diamond, paint);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PlayingCardsPainter oldDelegate) => false;
+}
+
+/// Keeps the same content measure across list, room and account screens.
+class PzLedgerBackground extends StatelessWidget {
+  const PzLedgerBackground({
+    required this.child,
+    this.maxWidth = 800,
+    super.key,
+  });
+
+  final double maxWidth;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PzColors.of(context);
+    return ColoredBox(
+      color: c.bg,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: SizedBox.expand(child: child),
+        ),
+      ),
+    );
+  }
+}
+
+/// Constrains content to a comfortable reading and operating width.
+class PzPageFrame extends StatelessWidget {
+  const PzPageFrame({required this.child, super.key, this.maxWidth = 920});
+
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Common shell for secondary pages so app bars and paper surfaces stay
+/// consistent even when the page is reached from a deep link or history row.
+class PzPageScaffold extends StatelessWidget {
+  const PzPageScaffold({
+    super.key,
+    required this.title,
+    required this.body,
+    this.subtitle,
+    this.actions,
+    this.maxWidth = 920,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget body;
+  final List<Widget>? actions;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: actions,
+      ),
+      body: PzLedgerBackground(
+        child: PzPageFrame(
+          maxWidth: maxWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (subtitle != null)
+                PzPageHeader(title: title, subtitle: subtitle, compact: true),
+              Expanded(child: body),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 常规高度固定操作区；横屏或软键盘挤压时让整个表单可滚动。
 class PzDialogShell extends StatelessWidget {
   const PzDialogShell({
     super.key,
@@ -1509,6 +1633,8 @@ class PzDialogShell extends StatelessWidget {
     this.subtitle,
     this.children = const [],
     this.actions = const [],
+    this.footer,
+    this.fullScreenOnPhone = false,
     this.maxWidth = 440,
   });
 
@@ -1516,92 +1642,111 @@ class PzDialogShell extends StatelessWidget {
   final String? subtitle;
   final List<Widget> children;
 
-  /// Last entry is rendered as the primary action (flex 7 vs 5).
+  final Widget? footer;
+  final bool fullScreenOnPhone;
   final List<Widget> actions;
   final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
     final c = PzColors.of(context);
+    final full = fullScreenOnPhone && MediaQuery.sizeOf(context).width < 600;
     return Dialog(
-      insetPadding: const EdgeInsets.all(16),
-      backgroundColor: c.surface,
+      insetPadding: full
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+      backgroundColor: full ? c.bg : c.surface,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(PzRadius.xl),
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(PzRadius.xl),
-          boxShadow: PzShadow.of(PzDepth.raise3, Theme.of(context).brightness),
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: maxWidth,
-            maxHeight: MediaQuery.sizeOf(context).height * .84,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
+      shape: full
+          ? const RoundedRectangleBorder()
+          : RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(PzRadius.sheet),
+              side: BorderSide(color: c.border),
+            ),
+      child: ConstrainedBox(
+        constraints: full
+            ? const BoxConstraints.expand()
+            : BoxConstraints(
+                maxWidth: maxWidth,
+                maxHeight: MediaQuery.sizeOf(context).height * .94,
+              ),
+        child: Padding(
+          padding: EdgeInsets.all(full ? 20 : 16),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final large = MediaQuery.textScalerOf(context).scale(15) > 20;
+              final scrollAll =
+                  constraints.maxHeight < 360 || large || actions.length > 2;
+              final header = Semantics(
+                header: true,
+                child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontSize: full ? 26 : 20,
+                    fontWeight: FontWeight.w700,
                     color: c.fg,
                   ),
                 ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.55,
-                      color: c.muted,
-                    ),
-                  ),
-                ],
-                if (children.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (var i = 0; i < children.length; i++) ...[
-                            if (i != 0) const SizedBox(height: 12),
-                            children[i],
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+              );
+              final content = <Widget>[
+                if (subtitle != null) PzHint(subtitle!),
+                ...children,
+              ];
+              final bottom = <Widget>[
+                if (footer != null) ...[const SizedBox(height: 12), footer!],
                 if (actions.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Row(
+                  if (large || actions.length > 2)
+                    for (final action in actions)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: action,
+                      )
+                  else
+                    Row(
                       children: [
                         for (var i = 0; i < actions.length; i++) ...[
                           if (i != 0) const SizedBox(width: 8),
                           Expanded(
-                            flex: i == actions.length - 1 ? 7 : 5,
+                            flex: i == actions.length - 1 ? 6 : 5,
                             child: actions[i],
                           ),
                         ],
                       ],
                     ),
-                  ),
                 ],
-              ],
-            ),
+              ];
+              final scroll = SingleChildScrollView(
+                key: ValueKey(title),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (scrollAll) header,
+                    for (final item in content) ...[
+                      const SizedBox(height: 12),
+                      item,
+                    ],
+                    if (scrollAll) ...bottom,
+                  ],
+                ),
+              );
+              if (scrollAll) return scroll;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  Flexible(
+                    fit: full ? FlexFit.tight : FlexFit.loose,
+                    child: scroll,
+                  ),
+                  ...bottom,
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -1611,6 +1756,16 @@ class PzDialogShell extends StatelessWidget {
 
 /// Shared theme built from the same tokens.
 abstract final class PzTheme {
+  static const fontFamily = 'Nunito Sans';
+  static const fontFallback = [
+    'ChillRoundF',
+    'PingFang SC',
+    'Noto Sans CJK SC',
+    'Microsoft YaHei',
+    'sans-serif',
+  ];
+  static const totalSize = 32.0;
+
   static ThemeData light() => _build(PzColors.light, Brightness.light);
 
   static ThemeData dark() => _build(PzColors.dark, Brightness.dark);
@@ -1674,18 +1829,18 @@ abstract final class PzTheme {
       colorScheme: scheme,
       splashFactory: NoSplash.splashFactory,
       scaffoldBackgroundColor: c.bg,
-      fontFamily: 'PingFang SC',
-      fontFamilyFallback: const [
-        'Noto Sans CJK SC',
-        'Microsoft YaHei',
-        'sans-serif',
-      ],
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFallback,
       appBarTheme: AppBarTheme(
         backgroundColor: c.bg,
         foregroundColor: c.fg,
         elevation: 0,
         centerTitle: false,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         titleTextStyle: TextStyle(
+          fontFamily: PzTheme.fontFamily,
+          fontFamilyFallback: PzTheme.fontFallback,
           color: c.fg,
           fontSize: 18,
           fontWeight: FontWeight.w800,
@@ -1696,8 +1851,41 @@ abstract final class PzTheme {
         indicatorColor: c.tint,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        labelTextStyle: WidgetStatePropertyAll(
-          TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c.fg),
+        height: 68,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected) ? c.brandInk : c.muted,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: states.contains(WidgetState.selected) ? c.brandInk : c.muted,
+          ),
+        ),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: c.surface,
+        indicatorColor: c.tint,
+        selectedIconTheme: IconThemeData(color: c.brandInk),
+        unselectedIconTheme: IconThemeData(color: c.muted),
+        selectedLabelTextStyle: TextStyle(
+          fontFamily: PzTheme.fontFamily,
+          fontFamilyFallback: PzTheme.fontFallback,
+          color: c.brandInk,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelTextStyle: TextStyle(
+          fontFamily: PzTheme.fontFamily,
+          fontFamilyFallback: PzTheme.fontFallback,
+          color: c.muted,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
         ),
       ),
       dividerTheme: DividerThemeData(color: c.hair, thickness: 1, space: 1),
@@ -1710,11 +1898,11 @@ abstract final class PzTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(PzRadius.sm),
-          borderSide: BorderSide.none,
+          borderSide: BorderSide(color: c.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(PzRadius.sm),
-          borderSide: BorderSide.none,
+          borderSide: BorderSide(color: c.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(PzRadius.sm),
@@ -1724,7 +1912,7 @@ abstract final class PzTheme {
           borderRadius: BorderRadius.circular(PzRadius.sm),
           borderSide: BorderSide.none,
         ),
-        hintStyle: TextStyle(color: c.subtle),
+        hintStyle: TextStyle(color: c.muted),
         labelStyle: TextStyle(color: c.muted),
         floatingLabelStyle: TextStyle(
           color: c.brandInk,
@@ -1735,11 +1923,29 @@ abstract final class PzTheme {
         color: c.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: PzRadius.cardAll),
+        shape: RoundedRectangleBorder(
+          borderRadius: PzRadius.cardAll,
+          side: BorderSide(color: c.border),
+        ),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: FadeUpwardsPageTransitionsBuilder(),
+        },
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: c.hero,
-        contentTextStyle: TextStyle(color: c.heroInk, fontSize: 14),
+        contentTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
+          color: c.heroInk,
+          fontSize: 14,
+        ),
         behavior: SnackBarBehavior.floating,
       ),
       textSelectionTheme: TextSelectionThemeData(
@@ -1750,7 +1956,7 @@ abstract final class PzTheme {
   }
 }
 
-/// All dialogs share the C-Neumorphic scrim token.
+/// All dialogs share the warm-paper scrim token.
 Future<T?> showPzDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,

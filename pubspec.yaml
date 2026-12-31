@@ -71,6 +71,16 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/fonts/NunitoSans-OFL.txt
+    - assets/fonts/ChillRoundF-OFL.txt
+  fonts:
+    - family: Nunito Sans
+      fonts:
+        - asset: assets/fonts/NunitoSans.ttf
+    - family: ChillRoundF
+      fonts:
+        - asset: assets/fonts/ChillRoundF.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

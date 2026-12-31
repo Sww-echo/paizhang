@@ -164,19 +164,25 @@ class RoomManagementPage extends StatelessWidget {
         PzBoardRow(
           title: '名称与玩法',
           detail: '${room.name} · ${room.gameType}',
-          trailing: Text('›', style: TextStyle(fontSize: 16, color: c.muted)),
+          trailing: _manageEnabled
+              ? Icon(Icons.chevron_right_rounded, color: c.muted)
+              : null,
           onTap: _manageEnabled ? () => onEditRoom() : null,
         ),
         PzBoardRow(
           title: '录入权限',
           detail: _permissionLabel,
-          trailing: Text('›', style: TextStyle(fontSize: 16, color: c.muted)),
+          trailing: _manageEnabled
+              ? Icon(Icons.chevron_right_rounded, color: c.muted)
+              : null,
           onTap: _manageEnabled ? () => _pickPermission(context) : null,
         ),
         PzBoardRow(
           title: '邀请牌友',
           detail: '二维码、邀请码、链接',
-          trailing: Text('›', style: TextStyle(fontSize: 16, color: c.muted)),
+          trailing: _manageEnabled
+              ? Icon(Icons.chevron_right_rounded, color: c.muted)
+              : null,
           onTap: _manageEnabled ? () => onInvite() : null,
         ),
       ],
@@ -450,32 +456,21 @@ class RoomManagementPage extends StatelessWidget {
     return PzBoard(
       title: session.name,
       pill: PzPill(
-        sessionStatusLabel(status),
+        '${sessionStatusLabel(status)} · $count 回合',
         tone: status == GameSessionStatus.active
-            ? PzPillTone.brand
+            ? PzPillTone.current
             : status == GameSessionStatus.draft
             ? PzPillTone.accent
             : PzPillTone.grey,
       ),
       children: [
-        PzBoardRow(
-          title: sessionStatusLabel(status),
-          detail: switch (status) {
-            GameSessionStatus.draft => '$count 回合 · 尚未开始',
-            GameSessionStatus.active => '$count 回合 · 当前记分对象',
-            GameSessionStatus.finished => '$count 回合 · 只读',
-          },
-          trailing: Text(switch (status) {
-            GameSessionStatus.draft => '草稿',
-            GameSessionStatus.active => '当前',
-            GameSessionStatus.finished => '已结束',
-          }, style: TextStyle(fontSize: 12, color: c.muted)),
-        ),
         if (_isOwner && status == GameSessionStatus.active && _manageEnabled)
           PzBoardRow(
             title: '重命名',
             detail: '仅房主',
-            trailing: Text('›', style: TextStyle(fontSize: 16, color: c.muted)),
+            trailing: _manageEnabled
+                ? Icon(Icons.chevron_right_rounded, color: c.muted)
+                : null,
             onTap: () => onRenameSession(session),
           ),
         Padding(
@@ -507,71 +502,73 @@ class RoomManagementPage extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        children: [
-          if (_closed)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 12),
-              child: PzNotice(
-                title: '房间已关闭',
-                message: '当前仅可查看历史和结算，不能继续录入或管理。',
-              ),
+      body: PzLedgerBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          children: [
+            PzPageHeader(
+              title: '牌局与成员',
+              subtitle:
+                  '${room.gameType} · ${scoreUnitLabel(room.scoringMode)} · ${_closed ? '只读房间' : '$_permissionLabel可记分'}',
+              compact: true,
             ),
-          _settingsBoard(context),
-          const SizedBox(height: 12),
-          _membersBoard(context),
-          if (!_closed) ...[
-            const SizedBox(height: 12),
-            _closeVoteBoard(context),
-          ],
-          const SizedBox(height: 12),
-          PzSectionTitle(
-            '牌局',
-            action: _manageEnabled
-                ? PzButton(
-                    label: '新建牌局',
-                    tone: PzButtonTone.secondary,
-                    onPressed: () => onCreateSession(),
-                  )
-                : null,
-          ),
-          const SizedBox(height: 8),
-          if (sortedSessions.isEmpty)
-            const PzBoard(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(16),
-                  child: PzHint('还没有牌局。创建牌局后开始记分。'),
+            if (_closed)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: PzNotice(
+                  title: '房间已关闭',
+                  message: '当前仅可查看历史和结算，不能继续录入或管理。',
                 ),
-              ],
+              ),
+            PzSectionTitle(
+              '牌局',
+              action: _manageEnabled
+                  ? PzButton(
+                      label: '新建牌局',
+                      tone: PzButtonTone.secondary,
+                      onPressed: () => onCreateSession(),
+                    )
+                  : null,
             ),
-          for (final session in sortedSessions) ...[
-            _sessionBoard(context, session),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            if (sortedSessions.isEmpty)
+              const PzBoard(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(16),
+                    child: PzHint('还没有牌局。创建牌局后开始记分。'),
+                  ),
+                ],
+              ),
+            for (final session in sortedSessions) ...[
+              _sessionBoard(context, session),
+              const SizedBox(height: 12),
+            ],
+            _settingsBoard(context),
+            const SizedBox(height: 16),
+            _membersBoard(context),
+            if (!_closed) ...[
+              const SizedBox(height: 24),
+              _closeVoteBoard(context),
+            ],
+            if (!_isOwner && !_closed) ...[
+              const SizedBox(height: 12),
+              PzButton(
+                label: '离开房间',
+                tone: PzButtonTone.ghost,
+                onPressed: busy
+                    ? null
+                    : () => _confirmThen(
+                        context,
+                        title: '离开房间？',
+                        message: '离开后需要新的邀请码才能重新加入；已参与期间的历史仍可查看。',
+                        confirmLabel: '离开',
+                        action: onLeaveRoom,
+                      ),
+              ),
+            ],
           ],
-          if (!_closed)
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: PzHint('关闭房间前先结束所有进行中的牌局。历史记录保留。'),
-            ),
-          if (!_isOwner && !_closed) ...[
-            const SizedBox(height: 12),
-            PzButton(
-              label: '离开房间',
-              tone: PzButtonTone.ghost,
-              onPressed: busy
-                  ? null
-                  : () => _confirmThen(
-                      context,
-                      title: '离开房间？',
-                      message: '离开后需要新的邀请码才能重新加入；已参与期间的历史仍可查看。',
-                      confirmLabel: '离开',
-                      action: onLeaveRoom,
-                    ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

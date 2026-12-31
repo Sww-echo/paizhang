@@ -77,41 +77,47 @@ class _ConnectedHistoryPageState extends State<ConnectedHistoryPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('历史记录')),
-    body: RefreshIndicator(
-      onRefresh: _refresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        children: [
-          if (_history.isEmpty && !_loading && _error == null)
-            const PzBoard(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(16),
-                  child: PzHint('还没有历史牌局。参与房间并记录回合后，这里会显示摘要。'),
-                ),
-              ],
-            ),
-          for (final history in _history) ...[
-            _HistoryRoomCard(
-              key: ValueKey('${history.roomId}:$_generation'),
-              services: widget.services,
-              history: history,
-            ),
-            const SizedBox(height: 12),
+    body: PzLedgerBackground(
+      child: RefreshIndicator(
+        onRefresh: _refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          children: [
+            if (_history.isNotEmpty) ...[
+              const PzHint('按最近活动排序。展开房间，选择牌局查看结算。'),
+              const SizedBox(height: 12),
+            ],
+            if (_history.isEmpty && !_loading && _error == null)
+              const PzBoard(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(16),
+                    child: PzHint('还没有历史牌局。参与房间并记录回合后，这里会显示摘要。'),
+                  ),
+                ],
+              ),
+            for (final history in _history) ...[
+              _HistoryRoomCard(
+                key: ValueKey('${history.roomId}:$_generation'),
+                services: widget.services,
+                history: history,
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (_error != null) ...[
+              ErrorCard(message: _error!.message, onRetry: _loadMore),
+              const SizedBox(height: 12),
+            ],
+            if (_loading) const Center(child: CircularProgressIndicator()),
+            if (_hasMore && !_loading && _error == null)
+              PzButton(
+                label: '加载更多房间',
+                tone: PzButtonTone.ghost,
+                onPressed: _loadMore,
+              ),
           ],
-          if (_error != null) ...[
-            ErrorCard(message: _error!.message, onRetry: _loadMore),
-            const SizedBox(height: 12),
-          ],
-          if (_loading) const Center(child: CircularProgressIndicator()),
-          if (_hasMore && !_loading && _error == null)
-            PzButton(
-              label: '加载更多房间',
-              tone: PzButtonTone.ghost,
-              onPressed: _loadMore,
-            ),
-        ],
+        ),
       ),
     ),
   );
@@ -215,7 +221,9 @@ class _HistoryRoomCardState extends State<_HistoryRoomCard> {
         PzBoardRow(
           title: '${history.gameType} · ${history.sessionCount} 场牌局',
           detail: formatHistoryDate(history.lastActivityAt),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          trailing: Icon(
+            _expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+          ),
           onTap: _toggle,
         ),
         if (_expanded) ...[
